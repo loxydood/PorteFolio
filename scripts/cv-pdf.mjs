@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import c from '../content.js';
-import { esc, isTodo } from '../src/page.js';
+import { esc, isTodo, remplis } from '../src/page.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const nom = c.contact.cvPdf || 'cv.pdf';
@@ -35,6 +35,7 @@ const p = c.pdf;
 const o = c.identite.offre;
 const liens = [...(c.reglages.adresse ? [{ url: c.reglages.adresse }] : []), ...c.contact.liens].filter((x) => /^https:/.test(x.url));
 const ligne = (x, corps) => `<div class="ligne"><div class="tete"><h3>${t(x.lieu)}</h3><p class="quand">${t(x.dates)}</p></div>${corps}</div>`;
+const detail = (x) => ligne(x, `<p>${t(x.role)}</p><ul class="points">${x.points.map((y) => `<li>${t(y)}</li>`).join('')}</ul>`);
 const defs = (l) => `<ul class="defs">${l.map((x) => `<li><b>${t(x.nom)} :</b> ${t(x.texte)}</li>`).join('')}</ul>`;
 const bloc = (titre, corps) => `<section><h2>${t(titre)}</h2>${corps}</section>`;
 
@@ -44,7 +45,7 @@ const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>CV ${e
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* Interlettrage presque nul : sinon les logiciels de tri collent les mots entre eux. */
-body { width: 210mm; height: 296mm; padding: 13mm 17mm 12mm; font-family: Instrument; font-size: 9.7pt; line-height: 1.38; word-spacing: .06em; color: #161a19; display: flex; flex-direction: column; justify-content: space-between; -webkit-print-color-adjust: exact; }
+body { width: 210mm; height: 296mm; padding: 11mm 16mm 10mm; font-family: Instrument; font-size: 9.2pt; line-height: 1.34; word-spacing: .06em; color: #161a19; display: flex; flex-direction: column; justify-content: space-between; -webkit-print-color-adjust: exact; }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 header { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -54,27 +55,28 @@ h1 { font-size: 27pt; font-weight: 600; letter-spacing: -.012em; word-spacing: .
 .liens { padding-top: .6mm; text-align: right; font-size: 9.4pt; line-height: 1.42; white-space: nowrap; }
 .offre { display: flex; justify-content: space-between; padding: 2.1mm 0; border-block: .25mm solid #1f5347; }
 .offre b { font-weight: 640; }
-h2 { padding-bottom: .7mm; margin-bottom: 1.6mm; border-bottom: .2mm solid #c9d1ce; font-size: 12pt; font-weight: 640; color: #1f5347; }
-h3 { font-size: 10.4pt; font-weight: 640; }
-.ligne + .ligne { margin-top: 1.7mm; }
+h2 { padding-bottom: .6mm; margin-bottom: 1.3mm; border-bottom: .2mm solid #c9d1ce; font-size: 11.4pt; font-weight: 640; color: #1f5347; }
+h3 { font-size: 9.9pt; font-weight: 640; }
+.ligne + .ligne { margin-top: 1.4mm; }
 .formation .ligne + .ligne { margin-top: .7mm; }
 .formation h3 span { font-weight: 400; }
 .tete { display: flex; justify-content: space-between; gap: 6mm; }
 .quand { color: #56605e; white-space: nowrap; }
 .points li, .defs li { position: relative; padding-left: 4mm; }
 .points li::before, .defs li::before { content: ''; position: absolute; left: .6mm; top: .62em; width: 1.1mm; height: 1.1mm; border-radius: 50%; background: #1f5347; }
-.defs li + li { margin-top: .5mm; }
+.defs li + li { margin-top: .3mm; }
 .defs b { font-weight: 640; }
 </style><body>
 <header><div><h1 style="white-space:nowrap">${t(c.identite.prenom)} ${t(c.identite.nom)}</h1></div>
 <div class="liens">${c.contact.telephone ? `<b>${t(c.contact.telephone)}</b><br>` : ''}<a href="mailto:${esc(c.contact.email)}">${t(c.contact.email)}</a>${liens.map((x) => `<br><a href="${esc(x.url)}">${esc(court(x.url))}</a>`).join('')}</div></header>
 <p class="titre">${t(p.titre)}</p>
-<div class="offre">${o.details.map((x) => `<p>${t(x.nom)} : <b>${t(x.texte)}</b></p>`).join('')}</div>
+<div class="offre">${remplis(o.details).map((x) => `<p>${t(x.nom)} : <b>${t(x.texte)}</b></p>`).join('')}</div>
 ${bloc('Profil', `<p>${t(p.profil)}</p>`)}
-${bloc('Expérience professionnelle', p.experience.map((x) => ligne(x, `<p>${t(x.role)}</p><ul class="points">${x.points.map((y) => `<li>${t(y)}</li>`).join('')}</ul>`)).join(''))}
+${bloc('Expérience professionnelle', p.experience.map(detail).join(''))}
+${bloc('Concours', detail(p.concours))}
 ${bloc('Réalisations techniques', defs(p.realisations))}
 ${bloc('Compétences', defs(p.competences))}
-${bloc('Formation et distinction', `<div class="formation">${[...p.formation, p.distinction].map((x) => `<div class="ligne tete"><h3>${t(x.lieu)}<span>, ${t(x.texte)}</span></h3><p class="quand">${t(x.dates)}</p></div>`).join('')}</div>`)}
+${bloc('Formation', `<div class="formation">${p.formation.map((x) => `<div class="ligne tete"><h3>${t(x.lieu)}<span>, ${t(x.texte)}</span></h3><p class="quand">${t(x.dates)}</p></div>`).join('')}</div>`)}
 ${bloc('Informations complémentaires', defs(p.plus))}
 </body></html>`;
 

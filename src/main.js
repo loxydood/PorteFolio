@@ -83,6 +83,8 @@ let vh = 0;
 let clock = 0;
 let last = performance.now();
 let lastSig = '';
+let present = 1;
+const calques = ['scene', 'jetons-derriere', 'jetons-devant'].map($);
 const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 
 /*
@@ -161,6 +163,16 @@ function frame(now) {
   icons.update({ pose, mode: root.classList.contains('est-pret') ? cible.mode : '', titre: cible.titre, actif: cible.actif, spin: pose.spin, clock, dt, vw, small: mqMobile.matches, mouse: look, motion });
 
   fond.update({ pose, clock, page: cible.page, vw, vh, motion });
+
+  // Mobile : le buste s'efface derrière les longs textes. Invisible, il n'est plus dessiné du tout.
+  if (cible.present !== present) {
+    present = cible.present;
+    for (const el of calques) {
+      el.style.opacity = present < 1 ? present.toFixed(3) : '';
+      el.style.display = present < 0.004 ? 'none' : '';
+    }
+  }
+  if (present < 0.004) return;
 
   // Mouvement réduit : on ne redessine que si l'image change.
   if (!motion) {

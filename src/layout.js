@@ -11,7 +11,7 @@ export const MOBILE = '(max-width: 767px), (max-width: 1099px) and (orientation:
 //   largeur : part maximale de la largeur de l'écran (écrans étroits)
 export const TAILLE = {
   ordinateur: { hauteur: 0.88, largeur: 0.48 },
-  mobile: { hauteur: 0.5, largeur: 1 },
+  mobile: { hauteur: 0.62, largeur: 1.2 }, // les épaules sortent un peu de l'écran, le visage reste grand
 };
 
 // Trajet du buste.
@@ -38,19 +38,19 @@ export const SCENES = {
     contact: { x: 0, y: -0.1, corps: 0, tete: 0, tangage: -2, icones: 0.68 },
   },
   mobile: {
-    accueil: { x: 0, y: 0.02, corps: 0, tete: 0, tangage: 0, icones: 0.44 },
-    recherche: { x: 0.1, y: 0.3, corps: -20, tete: -8, tangage: 2, icones: 0.4 },
-    carte: { x: 0.2, y: 0.4, corps: -24, tete: 6, tangage: 3, icones: 0.4 },
-    apropos: { x: 0, y: 0.12, corps: 0, tete: 0, tangage: 0, icones: 0.42 },
-    qualites: { x: 0, y: 0.27, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
-    competences: { x: 0, y: 0.34, corps: 0, tete: 0, tangage: 0, icones: 0.42 },
-    ia: { x: 0, y: 0.16, corps: 0, tete: 0, tangage: -2, icones: 0.44 },
-    parcours: { x: 0.24, y: 0.42, corps: -20, tete: -4, tangage: 2, icones: 0.4 },
-    distinction: { x: 0, y: 0.12, corps: 0, tete: 0, tangage: -2, icones: 0.44, teinte: 1 },
-    equipe: { x: 0.3, y: 0.5, corps: -26, tete: 4, tangage: 4, icones: 0.4 },
-    cours: { x: 0.34, y: 0.42, corps: -26, tete: 0, tangage: 2, icones: 0.4 },
-    loisirs: { x: 0, y: 0.34, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
-    contact: { x: 0, y: 0.3, corps: 0, tete: 0, tangage: 0, icones: 0.44 },
+    accueil: { x: 0, y: 0.15, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
+    recherche: { x: 0.06, y: 0.2, corps: -26, tete: -8, tangage: 1, icones: 0.4 },
+    carte: { x: 0.06, y: 0.24, corps: -26, tete: 0, tangage: 1, icones: 0.4 },
+    apropos: { x: 0, y: 0.1, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
+    qualites: { x: 0, y: 0.2, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
+    competences: { x: 0, y: 0.32, corps: 0, tete: 0, tangage: 0, icones: 0.44, zoom: 0.8 },
+    ia: { x: 0, y: 0.1, corps: 0, tete: 0, tangage: -2, icones: 0.4 },
+    parcours: { x: -0.06, y: 0.2, corps: 30, tete: 4, tangage: 0, icones: 0.4 },
+    distinction: { x: 0, y: 0.16, corps: 0, tete: 0, tangage: -2, icones: 0.4, teinte: 1, zoom: 0.92 },
+    equipe: { x: 0.06, y: 0.24, corps: -26, tete: 4, tangage: 2, icones: 0.4 },
+    cours: { x: 0.06, y: 0.24, corps: -26, tete: 0, tangage: 2, icones: 0.4 },
+    loisirs: { x: 0, y: 0.2, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
+    contact: { x: 0, y: 0.22, corps: 0, tete: 0, tangage: 0, icones: 0.4 },
   },
 };
 
@@ -65,7 +65,7 @@ export const PLANS = {
   rigoureux: { corps: -146, tete: -8, tangage: 3, zoom: 1.1 }, // de dos
   equipier: { corps: -326, tete: 6, tangage: 0, zoom: 1 }, // il finit son tour et revient
 };
-export const PLACE_PLANS = { ordinateur: 0.46, mobile: 0.2 };
+export const PLACE_PLANS = { ordinateur: 0.46, mobile: 0.12 };
 
 // Loisirs : le buste joue chacun d'eux (content.js > loisirs.liste > pose), en plus de sa place dans la page.
 //   photo : pose de trois-quarts, un flash part   ballon : il suit le ballon   livre : il baisse la tête
@@ -98,6 +98,11 @@ export const LIGNES = {
   ampleur: 0.03, // écart entre deux brins, en part de la hauteur du buste
   largeur: 0.6, // épaisseur d'un brin, en pixels
   vitesse: 1, // vitesse des lignes volantes (0 = immobiles)
+  // L'intérieur du visage : faisceaux de la spirale, brins par faisceau, écart, épaisseur, éclat, poussières.
+  visage: {
+    ordinateur: { lignes: 34, brins: 5, ampleur: 0.014, largeur: 0.45, force: 1, poussieres: 160 },
+    mobile: { lignes: 16, brins: 4, ampleur: 0.017, largeur: 0.4, force: 0.8, poussieres: 60 },
+  },
 };
 
 // Icônes flottantes.

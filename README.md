@@ -2,8 +2,8 @@
 
 En ligne : **https://mathias-fourrer.fr**
 
-Une page qui défile autour d'un buste 3D : peau, yeux, t-shirt et cheveux en verre gris (`src/buste.js`), entourés de lignes
-qui volent, s'écartent et se touchent (`src/fils.js`). Il se déplace d'une section à l'autre, tourne sur lui-même,
+Une page qui défile autour d'un buste 3D : yeux, t-shirt et cheveux gris, peau de verre (`src/buste.js`) derrière laquelle
+volent des lignes (`src/flux.js`). D'autres lignes l'entourent, s'écartent et se touchent (`src/fils.js`). Il se déplace d'une section à l'autre, tourne sur lui-même,
 et son regard reste sur le visiteur. Des icônes tournent autour de lui ; celles de la catégorie, de l'étape
 ou du projet affiché viennent se ranger devant, avec leur nom.
 
@@ -17,16 +17,18 @@ de l'en-tête permet de changer (le choix est retenu). En clair, le buste est de
 
 Sections, et ce que le défilement y anime (`src/scroll.js`) :
 
-- **Accueil** : l'offre, Licence en apprentissage.
+- **Accueil** : l'offre, Licence en apprentissage, et la médaille.
 - **Recherche** : le texte s'éclaire mot à mot, puis la carte de France se trace et les trajets partent de Normandie (`src/france.js`).
-- **À propos** : une séance photo. À chaque qualité, un nouvel angle (`PLANS` dans `src/layout.js`) ; le buste traverse l'écran, le mot passe derrière lui et se comporte comme ce qu'il dit (`GESTES`).
-- **Compétences**, puis **IA** : icônes en orbite, verbes qui traversent l'écran.
 - **Expérience** : l'année tourne comme un compteur ; la première place est libre, c'est celle de l'entreprise.
 - **WorldSkills** : le bronze monte le long du buste.
+- **À propos** : une séance photo. À chaque qualité, un nouvel angle (`PLANS` dans `src/layout.js`) ; le buste traverse l'écran, le mot passe derrière lui et se comporte comme ce qu'il dit (`GESTES`).
+- **Compétences**, puis **IA** : icônes en orbite, deux lignes de grands mots qui glissent derrière le buste.
 - **Projets** : l'infrastructure du projet d'équipe s'assemble couche par couche, puis un fil relie les réalisations, étape par étape.
 - **Loisirs** : le buste les joue l'un après l'autre (`POSES` dans `src/layout.js`).
 
-Page à part : `mannequinat.html`.
+Page à part : `mannequinat.html`. Le lien vers elle n'apparaît dans Loisirs que si `mannequinat.photos` contient des photos.
+
+Sur téléphone, le buste s'efface quand un long texte passe devant le visage (`passages`, dans `src/scroll.js`).
 
 La page ne se recharge jamais seule : si l'appareil reprend la carte graphique, le buste revient sur place, ou laisse son image fixe (`surveillerToile`, dans `src/main.js`).
 En revanche, `npm run dev` recharge la page à chaque fichier modifié : c'est normal, et propre au développement.
@@ -39,7 +41,8 @@ Le texte du CV est écrit dans le HTML au moment de la construction (`src/page.j
 ## Modifier le contenu
 
 Tout est dans **`content.js`** : textes, compétences, expériences, projets, loisirs, recherche, contact, couleurs.
-Un texte `[À COMPLÉTER : …]` s'affiche encadré en pointillés tant qu'il n'est pas remplacé.
+Un texte `[À COMPLÉTER : …]` s'affiche encadré en pointillés tant qu'il n'est pas remplacé. Dans les listes (offre, recherche,
+points d'une expérience), la ligne reste invisible sur le site et dans le PDF tant qu'elle n'est pas remplie.
 
 Après une modification, refaire le CV en PDF (une page A4 ; ses textes courts sont dans `content.js` > `pdf`) :
 

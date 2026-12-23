@@ -24,6 +24,9 @@ export const esc = (s) =>
 // Texte affiché : l'indication encadrée si c'est un emplacement à compléter.
 const t = (s) => (isTodo(s) ? `<span class="todo">${esc(hint(s))}</span>` : esc(s));
 
+// Dans une liste, une ligne à compléter reste masquée jusqu'à ce qu'elle soit remplie.
+export const remplis = (liste) => (liste || []).filter((x) => !isTodo(x?.texte ?? x));
+
 const isUrl = (s) => typeof s === 'string' && /^https?:\/\//i.test(s.trim()) && !isTodo(s);
 export const isEmail = (s) => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
@@ -56,11 +59,12 @@ function hero(c) {
           ? `<div class="offre">
         <p class="offre-titre">${t(o.titre)}</p>
         <p class="offre-but">${t(o.but)}</p>
-        ${o.details?.length ? `<dl>${o.details.map((x) => `<div><dt>${t(x.nom)}</dt><dd>${t(x.texte)}</dd></div>`).join('')}</dl>` : ''}
+        ${remplis(o.details).length ? `<dl>${remplis(o.details).map((x) => `<div><dt>${t(x.nom)}</dt><dd>${t(x.texte)}</dd></div>`).join('')}</dl>` : ''}
       </div>`
           : '<div></div>'
       }
       <div>
+        ${id.medaille && c.distinction ? `<a class="medaille" href="#distinction">${dessin('medal')}<span>${t(id.medaille)}</span></a>` : ''}
         <p class="metier">${t(id.metier)}</p>
         <p class="flanc-texte">${t(id.phrase)}</p>
         <div class="boutons">
@@ -93,7 +97,7 @@ function search(c) {
       <h2>${esc(r.titre)}</h2>
       <p class="recit">${mots}</p>
       <dl class="conditions">
-        ${r.lignes.map((x) => `<div><dt>${t(x.nom)}</dt><dd>${t(x.texte)}</dd></div>`).join('')}
+        ${remplis(r.lignes).map((x) => `<div><dt>${t(x.nom)}</dt><dd>${t(x.texte)}</dd></div>`).join('')}
       </dl>
       <a class="bouton" href="#contact">${esc(r.bouton || 'Me contacter')}</a>
     </div>
@@ -189,27 +193,20 @@ const dessin = (nom) => {
   return svg.replace(/<svg/, `<svg aria-hidden="true"${teinte}`);
 };
 
-/* Intelligence artificielle : six verbes traversent l'écran derrière le buste, l'exemple suit. */
+/* Intelligence artificielle : deux grands mots glissent derrière le buste, une phrase suffit. */
 function ai(c) {
   const a = c.ia;
-  if (!a?.usages?.length) return '';
-  // Deux verbes par ligne. La deuxième ligne glisse dans l'autre sens : son premier verbe est donc à droite.
-  const rangs = [0, 1, 2].map((r) => a.usages.map((x, i) => [x, i]).filter(([, i]) => i % 3 === r));
-  rangs[1].reverse();
+  if (!a?.titre) return '';
   return `
-  <section id="ia" class="ia" data-scene="ia" style="--n:${a.usages.length}">
+  <section id="ia" class="ia" data-scene="ia">
     <div class="ia-mots" aria-hidden="true">
-      ${rangs.map((l) => `<p>${l.map(([x, i]) => `<span data-verbe="${i}">${esc(x.nom)}</span>`).join(' ')}</p>`).join('')}
+      ${(a.mots || []).map((x) => `<p>${esc(x)}</p>`).join('')}
     </div>
     <div class="flanc">
       <div>
         <h2>${t(a.titre)}</h2>
-        ${a.phrase ? `<p class="ia-phrase">${t(a.phrase)}</p>` : ''}
-        ${a.regles?.length ? `<ul class="ia-regles">${a.regles.map((x) => `<li>${t(x)}</li>`).join('')}</ul>` : ''}
+        <p class="ia-phrase">${t(a.texte)}</p>
       </div>
-      <ol class="ia-usages">
-        ${a.usages.map((x, i) => `<li data-usage="${i}"${i ? '' : ' class="est-actif"'}><h3>${t(x.nom)}</h3><p>${t(x.texte)}</p></li>`).join('')}
-      </ol>
     </div>
   </section>`;
 }
@@ -223,7 +220,7 @@ const timeline = (list, key, avant = '') => `
           <p class="etape-dates">${t(x.dates)}</p>
           <h3>${t(x.lieu)}</h3>
           <p class="etape-role">${t(x.role)}</p>
-          ${x.points?.length ? `<ul>${x.points.map((y) => `<li>${t(y)}</li>`).join('')}</ul>` : ''}
+          ${remplis(x.points).length ? `<ul>${remplis(x.points).map((y) => `<li>${t(y)}</li>`).join('')}</ul>` : ''}
         </li>`
           )
           .join('')}
@@ -348,6 +345,8 @@ function projects(c) {
 function hobbies(c) {
   const l = c.loisirs;
   if (!l?.liste?.length) return '';
+  // La page mannequinat n'est proposée que lorsqu'elle a quelque chose à montrer.
+  const pret = (x) => x.lien !== 'mannequinat.html' || c.mannequinat?.photos?.length;
   return `
   <section id="loisirs" class="loisirs" data-scene="loisirs">
     <div class="loisirs-cadre">
@@ -361,7 +360,7 @@ function hobbies(c) {
         <h3>${t(x.nom)}</h3>
         ${x.texte ? `<p>${t(x.texte)}</p>` : ''}
         ${x.apport ? `<p class="loisir-apport">${t(x.apport)}</p>` : ''}
-        ${link(x.lien, x.lienTexte || 'En savoir plus')}
+        ${pret(x) ? link(x.lien, x.lienTexte || 'En savoir plus') : ''}
       </article>`
         )
         .join('')}
@@ -414,11 +413,11 @@ const themeBouton =
 export function cvPage(c) {
   const nav = [
     c.recherche && ['recherche', c.recherche.nav || c.recherche.titre],
-    c.apropos?.liste?.length && ['apropos', c.apropos.nav],
-    ['competences', c.competences.titre],
-    c.ia?.usages?.length && ['ia', c.ia.nav],
     ['parcours', c.parcours.titre],
     c.distinction && ['distinction', c.distinction.nav],
+    c.apropos?.liste?.length && ['apropos', c.apropos.nav],
+    ['competences', c.competences.titre],
+    c.ia?.titre && ['ia', c.ia.nav],
     c.projets && ['projets', c.projets.titre],
     c.loisirs?.liste?.length && ['loisirs', c.loisirs.titre],
   ].filter(Boolean);
@@ -437,7 +436,7 @@ export function cvPage(c) {
         ${themeBouton}
       </div>
     </header>
-    <main id="content">${[hero, search, about, skills, ai, career, award, projects, hobbies, contact].map((f) => f(c)).join('')}</main>
+    <main id="content">${[hero, search, career, award, about, skills, ai, projects, hobbies, contact].map((f) => f(c)).join('')}</main>
     ${footer(c, '<a href="#accueil">Haut de page</a>')}`;
 }
 

@@ -55,8 +55,6 @@ export function setupScroll({ reduced, surSection }) {
   const TURN = 360 * BUSTE.tours;
   const roue = document.querySelector('.groupes');
   const mots = document.querySelector('.ia-mots');
-  const verbes = [...document.querySelectorAll('[data-verbe]')];
-  const usages = [...document.querySelectorAll('[data-usage]')];
   const chiffres = [...document.querySelectorAll('.compteur span')];
   const carte = document.querySelector('.carte');
   const villes = [...document.querySelectorAll('.ville')];
@@ -68,12 +66,16 @@ export function setupScroll({ reduced, surSection }) {
   const noeuds = [...document.querySelectorAll('.fil .noeud')];
   const brins = [...document.querySelectorAll('.fil-trace path')];
   const ballon = document.querySelector('.ballon');
+  // Mobile : les longs textes passent là où se tient le buste. Il s'efface pendant qu'on les lit, puis revient.
+  const lectures = [...document.querySelectorAll('.colonne, .carte, .parcours-cadre, .equipe, .cours-cadre, .loisirs-cadre')];
+  const VITESSE_FIL = 1.6; // le fil des projets avance plus vite que le défilement
 
-  const cible = { x: 0, y: 0, corps: 0, tete: 0, tangage: 0, zoom: 1, roulis: 0, icones: 0.6, mode: 'vedettes', actif: '', teinte: 0, spin: 0, scroll: 0, page: 0, flash: 0 };
+  const cible = { x: 0, y: 0, corps: 0, tete: 0, tangage: 0, zoom: 1, roulis: 0, icones: 0.6, mode: 'vedettes', actif: '', teinte: 0, spin: 0, scroll: 0, page: 0, flash: 0, present: 1 };
 
   // Tout est mesuré une fois, puis relu : interroger la page pendant le défilement forcerait une mise en page à chaque image.
   let metrics = [];
   let marches = [];
+  let passages = [];
   let recit = null;
   let fin = 1;
   let trace = '';
@@ -85,7 +87,6 @@ export function setupScroll({ reduced, surSection }) {
   let glisse = 0; // distance que le fil des projets parcourt
   let fil = null; // points du fil : position dans la piste, part de la longueur
   let carteVue = false;
-  let verbe = -1;
   let annee = '';
   let survol = ''; // loisir sous la souris
   let pose = ''; // loisir joué par le buste
@@ -139,7 +140,7 @@ export function setupScroll({ reduced, surSection }) {
       cours.classList.toggle('est-epingle', pin);
       piste.style.transform = '';
       glisse = pin ? Math.max(0, piste.offsetWidth - vw) : 0;
-      cours.style.height = pin ? `calc(155svh + ${glisse}px)` : ''; // un temps d'arrêt au début et à la fin
+      cours.style.height = pin ? `calc(150svh + ${glisse / VITESSE_FIL}px)` : ''; // un temps d'arrêt au début et à la fin
       tendre();
     }
     const place = (el) => {
@@ -149,6 +150,7 @@ export function setupScroll({ reduced, surSection }) {
     marches = steps.map((el) => ({ etape: el.dataset.etape, cote: el.dataset.cote, annee: el.dataset.annee, pose: el.dataset.pose, geste: el.dataset.geste, scene: el.closest('[data-scene]').dataset.scene, ...place(el) }));
     qualites.forEach((q) => Object.assign(q, { vu: -1, pas: '' }));
     recit = story && place(story);
+    passages = mqMobile.matches ? lectures.map(place) : [];
     fin = Math.max(1, document.documentElement.scrollHeight - vh);
     metrics = sections.map((el) => {
       const id = el.dataset.scene;
@@ -241,7 +243,7 @@ export function setupScroll({ reduced, surSection }) {
     if (fil.debout) bord = still ? Infinity : sy + vh * 0.62 - fil.top;
     else {
       const lu = sy - m.top;
-      const x = Math.min(glisse, Math.max(0, lu - vh * 0.35));
+      const x = Math.min(glisse, Math.max(0, (lu - vh * 0.35) * VITESSE_FIL));
       piste.style.transform = `translate3d(${-x.toFixed(1)}px, 0, 0)`;
       bord = x + vw * (0.02 + 0.32 * clamp01((lu + vh * 0.3) / (vh * 0.65)) + 0.28 * clamp01(x / Math.max(1, glisse)));
     }
@@ -258,6 +260,10 @@ export function setupScroll({ reduced, surSection }) {
     const still = reduced();
     cible.scroll = still ? 0 : sy / vh;
     cible.page = clamp01(sy / fin);
+    // Part visible du buste : il s'efface quand un texte monte à la hauteur du visage, et revient quand le texte est passé.
+    let couvert = 0;
+    for (const { top, height } of passages) couvert = Math.max(couvert, smooth((sy + vh * 0.5 - top) / (vh * 0.24)) * (1 - smooth((sy + vh * 0.46 - top - height) / (vh * 0.3))));
+    cible.present = 1 - couvert;
     // Part de la page déjà lue : le contour de l'en-tête se trace d'autant.
     const reste = (1 - cible.page).toFixed(3);
     if (contour && reste !== trace) contour.style.strokeDashoffset = trace = reste;
@@ -352,20 +358,9 @@ export function setupScroll({ reduced, surSection }) {
     assembler(sy, still);
     filer(sy, still);
 
-    // Intelligence artificielle : les verbes traversent l'écran, un à la fois s'allume.
+    // Intelligence artificielle : les deux grands mots glissent en sens contraire, sans arrêt.
     const mia = section('ia');
-    if (!still && visible(mia, sy)) {
-      const q = avance(mia, sy);
-      // Chaque ligne porte deux verbes : elle attend sur le premier, puis glisse jusqu'au second avant son tour.
-      const lignes = mots.children.length;
-      for (let r = 0; r < lignes; r++) mots.children[r].style.setProperty('--p', (0.04 * q + 0.96 * smooth((q * usages.length - r - 0.8) / (lignes - 0.9))).toFixed(4));
-      const v = Math.min(usages.length - 1, Math.floor(q * usages.length));
-      if (v !== verbe) {
-        verbe = v;
-        verbes.forEach((el) => el.classList.toggle('est-actif', Number(el.dataset.verbe) === v));
-        usages.forEach((el, k) => el.classList.toggle('est-actif', k === v));
-      }
-    }
+    if (!still && mots && visible(mia, sy)) mots.style.setProperty('--p', clamp01((sy + vh - mia.top) / (mia.height + vh)).toFixed(4));
 
     cible.actif = inSkills ? `comp-${g}` : step || (current === 'ia' ? 'ia' : '');
     cible.mode = inSkills ? 'orbite' : current === 'accueil' || current === 'contact' ? 'vedettes' : '';

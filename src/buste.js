@@ -17,6 +17,9 @@
  */
 import * as THREE from 'three';
 
+// Pochoir : valeur des pixels où la peau est visible. Les lignes de flux.js ne se dessinent que là.
+export const FENETRE = 255;
+
 // Rotation de la tête autour du cou : pleine sur le visage, nulle sur les épaules.
 // uHead : lacet et tangage, en radians. Repère : buste de hauteur 1, centré.
 export const HEAD_GLSL = /* glsl */ `
@@ -92,6 +95,8 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
   uniform vec4 uOeil[2]; // centre et rayon de chaque œil
   uniform sampler2D uTons; // tons gris du visage : 1 = la peau, moins = sourcils, paupières, lèvres
   uniform vec4 uPlan; // coin et taille du visage dans cette image
+  uniform float uPetit; // 1 : le buste est petit à l’écran (téléphone), la lumière et les ombres sont plus franches
+  uniform float uVerre; // 1 : la peau est un verre, on voit l'espace de flux.js à travers ; 0 : peau pleine
   uniform float uTeinte;
   uniform float uFlash;
   uniform vec3 uNeutre;
@@ -114,6 +119,9 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
 
   void main() {
     vec3 n = normalize(vN);
+    #ifdef TISSU
+      if (!gl_FrontFacing) n = -n; // l'intérieur du col, derrière le cou
+    #endif
     vec3 v = normalize(vV);
     float ndv = clamp(dot(n, v), 0.0, 1.0);
     float jour = vTon.r; // lumière du ciel reçue : 0 au fond d'un pli, 1 à découvert
@@ -121,6 +129,7 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
     float contre = max(dot(n, vec3(-0.93, 0.25, -0.27)), dot(n, vec3(0.93, 0.25, -0.27)));
     contre = clamp(contre, 0.0, 1.0);
     float tone, dense, plein;
+    float cache = 1.0; // part du fond que la matière cache
 
     #ifdef PEAU
       // Les traits viennent des tons relevés de face ; la lumière reste douce, pour ne pas les durcir.
@@ -141,6 +150,9 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
       // Sous les cheveux, le cuir chevelu disparaît dans l'ombre.
       float racine = smoothstep(0.15, 0.75, vTon.b);
       tone = mix(tone, 0.05 + 0.05 * d, racine);
+      // Bord de la mâchoire, du menton à l'oreille : positif dessous, négatif dessus. L'os accroche la lumière.
+      float bord = -0.146 + 0.36 * (0.27 - vP.z) - vP.y;
+      tone += 0.085 * exp(-pow((bord + 0.019) / 0.014, 2.0)) * smoothstep(-0.02, 0.07, vP.z) * (0.3 + 0.7 * jour) * (1.0 - racine);
       dense = mix(1.0, 1.25, racine);
       plein = racine;
     #endif
@@ -151,20 +163,20 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
       vec3 g = normalize(vec3(uRegard + vec2(0.0, uMire), 1.0));
       vec3 gx = normalize(cross(vec3(0.0, 1.0, 0.0), g));
       vec3 gy = cross(g, gx);
-      vec2 q = vec2(dot(p, gx), dot(p, gy)) / 0.365; // 1 = bord de l'iris
+      vec2 q = vec2(dot(p, gx), dot(p, gy)) / 0.415; // 1 = bord de l'iris
       float r = length(q);
       float px = fwidth(r) * 0.9 + 0.01;
       float an = atan(q.y, q.x);
       float voile = 0.3 + 0.7 * smoothstep(0.05, 0.62, jour); // ombre de la paupière
-      float blanc = 0.55 * (0.7 + 0.3 * smoothstep(1.9, 0.9, r));
+      float blanc = 0.5 * (0.7 + 0.3 * smoothstep(1.9, 0.9, r));
       float raies = 0.5 + 0.5 * sin(an * 31.0 + 2.2 * sin(an * 9.0) + 1.3 * sin(an * 17.0));
-      float iris = mix(0.15, 0.25, smoothstep(0.95, 0.45, r)) + 0.07 * (raies - 0.5) * smoothstep(0.38, 0.6, r);
+      float iris = mix(0.15, 0.25, smoothstep(0.95, 0.45, r)) + 0.07 * (raies - 0.5) * smoothstep(0.33, 0.6, r);
       iris += 0.08 * smoothstep(0.35, -0.75, q.y) * smoothstep(0.35, 0.75, r); // la lumière traverse et ressort en bas
       iris *= 1.0 - 0.75 * smoothstep(0.76, 0.98, r); // cerne
-      iris = mix(0.012, iris, smoothstep(0.37 - px, 0.4 + px, r)); // pupille
+      iris = mix(0.012, iris, smoothstep(0.32 - px, 0.35 + px, r)); // pupille
       tone = mix(iris, blanc, smoothstep(0.97 - px, 1.03 + px, r)) * voile;
       // Reflet de la lampe, net, du même côté dans les deux yeux ; un second, plus faible, en bas.
-      tone += 1.0 * smoothstep(1.0 + 0.25, 0.75, length((q - vec2(-0.24, 0.16)) / vec2(0.17, 0.19))) * smoothstep(0.1, 0.3, jour);
+      tone += 1.0 * smoothstep(1.0 + 0.25, 0.75, length((q - vec2(-0.2, 0.13)) / vec2(0.12, 0.14))) * smoothstep(0.1, 0.3, jour);
       tone += 0.13 * smoothstep(1.3, 0.4, length((q - vec2(0.3, -0.42)) / vec2(0.2, 0.12)));
       dense = 1.3;
       plein = 0.6;
@@ -181,6 +193,7 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
       float cotes = 0.5 + 0.5 * sin(vUv.x * 6.2832 * 230.0);
       float loin = smoothstep(0.9, 0.35, fwidth(vUv.x * 230.0));
       tone *= mix(1.0, (0.86 + 0.2 * cotes * loin) * mix(0.62, 1.0, smoothstep(0.1, 0.22, vUv.y)), step(0.5, vTon.g));
+      if (!gl_FrontFacing) tone *= 0.45;
       dense = 0.76;
       plein = 0.0;
     #endif
@@ -212,6 +225,27 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
     // Lumière posée sur le verre (mode sombre), ou encre (mode clair).
     float sombre = pow(max(tone, 0.0), 1.12) * 1.02 + rim * mix(0.24, 0.1, plein) * (0.15 + 0.85 * jour);
     float encre = pow(clamp(1.0 - tone * 1.1, 0.0, 1.0), 1.5) * mix(0.8, 0.97, plein) + rim * 0.12;
+    #ifdef PEAU
+      // Peau de verre : la lumière n'accroche que les reliefs, les traits restent, le reste laisse voir l'intérieur.
+      float v0 = uVerre * (1.0 - racine);
+      float marque = smoothstep(0.82, 0.3, traits);
+      // Les creux restent profonds : pommette, dessous de la mâchoire, cou.
+      float creux = mix(0.26, 1.0, smoothstep(0.42, 0.95, jour));
+      // L'ombre portée de la mâchoire : son bord monte du menton vers l'oreille.
+      // Nette sous l'os, elle se perd derrière l'oreille.
+      float sous = smoothstep(-0.004, mix(0.2, 0.016, smoothstep(-0.12, 0.05, vP.z)), bord);
+      creux *= mix(1.0, mix(0.14, 0.55, smoothstep(-0.14, -0.33, vP.y)), sous);
+      // Les plans tournés vers la lampe (front, pommette, arête du nez, os de la mâchoire) se détachent du reste.
+      float plans = smoothstep(0.3, 0.62, tone);
+      sombre = mix(sombre, creux * pow(max(tone, 0.0), 2.5) * mix(0.78, 1.3, plans) * mix(1.28, 1.5, uPetit) + rim * 0.36 * (0.2 + 0.8 * jour), v0);
+      encre = mix(encre, max(pow(encre * 1.25, 1.25) * mix(0.98, 0.6, plans) * mix(1.1, 1.2, uPetit), encre * marque) + 0.3 * (1.0 - creux) + rim * 0.26, v0);
+      cache = mix(1.0, 0.9 * marque, v0);
+    #endif
+    #ifdef TISSU
+      // Le t-shirt reste en retrait : c'est le visage qui porte la lumière.
+      sombre *= mix(1.0, 0.6, uVerre);
+      encre *= mix(1.0, 0.8, uVerre);
+    #endif
     float I = mix(sombre, encre, uClair);
 
     // La souris éclaire comme une lampe de poche.
@@ -227,7 +261,7 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
     I = (I * vis + lisere * 0.5) * fondu;
 
     // Densité du verre : claire de face, plus épaisse sur les bords ; pleine sous les cheveux.
-    float corps = min(1.0, uCorps * dense * mix(0.9 + 0.1 * (1.0 - ndv), 1.0, plein) * mix(1.0, 1.22, smoothstep(-0.2, -0.08, vP.y))) * fondu * vis;
+    float corps = min(1.0, uCorps * dense * mix(0.9 + 0.1 * (1.0 - ndv), 1.0, plein) * mix(1.0, 1.22, smoothstep(-0.2, -0.08, vP.y))) * fondu * vis * cache;
     float A = clamp(I, 0.0, 1.0);
     // La couleur de la médaille monte comme un métal qu'on coule, avec un bord lumineux.
     float niveau = mix(-0.6, 0.62, uTeinte) + 0.012 * sin(vP.x * 14.0 + uTeinte * 20.0) + 0.008 * sin(vP.z * 23.0 - uTeinte * 13.0);
@@ -274,6 +308,8 @@ export function createMaterials() {
     uOeil: { value: [new THREE.Vector4(9, 9, 9, 1), new THREE.Vector4(9, 9, 9, 1)] },
     uRegard: { value: new THREE.Vector2() },
     uMire: { value: 0 },
+    uVerre: { value: 0 },
+    uPetit: { value: 0 },
     uTons: { value: neutre() },
     uPlan: { value: new THREE.Vector4(0, 0, 1, 1) },
     uTeinte: { value: 0 },
@@ -298,6 +334,36 @@ export function createMaterials() {
       stencilFunc: THREE.EqualStencilFunc,
       stencilZPass: THREE.IncrementStencilOp,
     });
+  // La fenêtre : là où la peau est visible, on peint le fond de l'espace intérieur et on le note au pochoir.
+  const fenetre = new THREE.ShaderMaterial({
+    vertexShader: `${HEAD_GLSL}
+      invariant gl_Position;
+      varying float vY;
+      void main() {
+        vec3 p = position, n = normal;
+        vY = p.y;
+        headPose(p, n);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uFond;
+      uniform float uVerre;
+      uniform float uReveal;
+      uniform vec2 uBas;
+      varying float vY;
+      void main() {
+        float a = 0.94 * uVerre * smoothstep(uReveal + 0.004, uReveal - 0.03, vY) * smoothstep(uBas.x, uBas.y, vY);
+        gl_FragColor = vec4(uFond * a, a);
+      }`,
+    uniforms,
+    ...fusion,
+    side: THREE.FrontSide,
+    stencilWrite: true,
+    stencilRef: 0,
+    stencilFunc: THREE.EqualStencilFunc,
+    stencilZPass: THREE.InvertStencilOp, // 0 devient 255 : FENETRE
+  });
   const profondeur = (cheveux) =>
     new THREE.ShaderMaterial({
       vertexShader:
@@ -327,15 +393,25 @@ export function createMaterials() {
     });
   const plein = profondeur(false);
   const surfaces = Object.fromEntries(Object.entries(MATIERES).map(([nom, define]) => [nom, surface(define)]));
-  return { uniforms, surfaces, depth: { peau: plein, oeil: plein, tissu: plein, cheveux: profondeur(true) } };
+  // Le t-shirt a deux faces : sans l'envers, on verrait le fond entre le cou et le col.
+  const envers = profondeur(false);
+  for (const m of [surfaces.tissu, envers]) Object.assign(m, { side: THREE.DoubleSide, forceSinglePass: true });
+  Object.assign(surfaces.peau, { stencilRef: FENETRE, stencilZPass: THREE.DecrementStencilOp });
+  return { uniforms, surfaces, fenetre, depth: { peau: plein, oeil: plein, tissu: envers, cheveux: profondeur(true) } };
 }
 
-// Les deux passes d'un maillage, dans l'ordre de dessin. nom : peau, oeil, tissu ou cheveux.
+// Les passes d'un maillage : profondeur, puis surface ; pour la peau, la fenêtre entre les deux. nom : peau, oeil, tissu ou cheveux.
 export function busteMeshes(geometry, mats, nom) {
   const depth = new THREE.Mesh(geometry, mats.depth[nom]);
   depth.renderOrder = 2;
   const surface = new THREE.Mesh(geometry, mats.surfaces[nom]);
   surface.renderOrder = 3;
-  for (const m of [depth, surface]) m.frustumCulled = false;
-  return [depth, surface];
+  const passes = [depth, surface];
+  if (nom === 'peau') {
+    const fenetre = new THREE.Mesh(geometry, mats.fenetre);
+    fenetre.renderOrder = 2.5;
+    passes.push(fenetre);
+  }
+  for (const m of passes) m.frustumCulled = false;
+  return passes;
 }

@@ -100,6 +100,10 @@ h3, h4 { font-weight: 560; line-height: 1.2; letter-spacing: -0.015em; text-wrap
 .flanc { min-height: 100svh; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding: 0 var(--marge) clamp(1.5rem, 6svh, 3.5rem); transition: opacity 0.9s 0.2s; }
 .flanc > * { max-width: min(23rem, var(--flanc)); }
 .js:not(.est-pret) .accueil .geant span, .js:not(.est-pret) .accueil .flanc { opacity: 0; }
+/* La médaille, dès la première page. */
+.medaille { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; font-weight: 560; line-height: 1.3; color: var(--bronze); text-decoration: none; text-wrap: balance; }
+.medaille svg { flex: none; width: 1.35rem; height: 1.35rem; }
+.medaille:hover span { text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 1px; }
 .metier { font-weight: 560; font-size: 1.15rem; line-height: 1.35; text-wrap: balance; }
 .statut { margin-top: 0.35rem; color: var(--doux); text-wrap: balance; }
 .flanc-texte { margin-top: 0.35rem; color: var(--doux); }
@@ -170,7 +174,7 @@ html:not(.js) .theme-bouton { display: none; }
 /* ---------- Sections ---------- */
 .a-voir { opacity: 0; transform: translateY(1.2rem); transition: opacity 0.8s, transform 0.9s var(--sortie); }
 .a-voir.est-vu { opacity: 1; transform: none; }
-.section { padding: 26svh var(--marge) 24svh; }
+.section { padding: 20svh var(--marge) 16svh; }
 .colonne { width: min(47vw, 46rem); }
 
 /* Recherche d'entreprise : le plus grand titre du site, puis le texte qui s'éclaire */
@@ -184,8 +188,8 @@ html:not(.js) .theme-bouton { display: none; }
 .conditions + .bouton { margin-top: 2.2rem; }
 
 /* Partout en France : la carte se trace, les trajets partent de Normandie (src/france.js, src/scroll.js) */
-.recherche { padding-bottom: 20svh; }
-.carte { height: 300svh; }
+.recherche { padding-bottom: 12svh; }
+.carte { height: 210svh; }
 .carte-cadre { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; height: 100svh; padding: calc(var(--tete) + 0.5rem) var(--marge) 2.5svh; }
 .carte { --p: 0; }
 .carte svg { flex: none; order: 2; width: min(42vw, 86svh); height: auto; margin-left: -1.5rem; overflow: visible; }
@@ -218,12 +222,12 @@ html:not(.js) .theme-bouton { display: none; }
 .trajet-quand { min-width: 5.4rem; }
 
 /* À propos : une qualité par écran, écrite derrière le buste. Le mot fait ce qu'il dit. */
-.apropos { padding-top: 100svh; }
+.apropos { padding-top: 66svh; }
 .apropos > .geant { font-size: 7.6vw; padding: 0; }
 .apropos > .geant .geant-g { justify-self: end; margin-right: calc(var(--crane) * 1.3); }
 .apropos > .geant .geant-d { justify-self: start; margin-left: calc(var(--crane) * 1.3); }
 .qualites { position: relative; }
-html.js:not(.mouvement-reduit) .qualites { height: calc(100svh + var(--n) * 92svh); }
+html.js:not(.mouvement-reduit) .qualites { height: calc(100svh + var(--n) * 56svh); }
 html.js:not(.mouvement-reduit) .qualites-scene { position: sticky; z-index: 1; top: 0; height: 100svh; overflow: clip; }
 html.js:not(.mouvement-reduit) .qualite { position: absolute; inset: 0; }
 .qualite { --x: 0; --o: 1; }
@@ -240,7 +244,7 @@ html.js:not(.mouvement-reduit) .qualite { position: absolute; inset: 0; }
 .qualite p { max-width: 27rem; margin-top: 3.4svh; font-size: 1.25rem; line-height: 1.48; letter-spacing: -0.008em; }
 
 /* Compétences : section épinglée. À gauche, une roue de titres ; à droite, le détail ; au centre, les icônes en orbite. */
-.competences { height: calc(100svh + var(--n) * 62svh); }
+.competences { height: calc(100svh + var(--n) * 36svh); }
 .competences-cadre { position: sticky; z-index: 5; top: 0; height: 100svh; }
 .competences h2 { position: absolute; top: calc(var(--tete) + 5svh); left: var(--marge); font-size: 1.15rem; font-weight: 560; letter-spacing: -0.01em; color: var(--doux); }
 .groupes { --a: 0; }
@@ -255,31 +259,23 @@ html.js:not(.mouvement-reduit) .qualite { position: absolute; inset: 0; }
 .pratique li { padding: 0.6rem 0; border-bottom: 1px solid var(--trait); line-height: 1.4; }
 .outils { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin-top: 1rem; color: var(--accent); }
 
-/* Intelligence artificielle : six verbes passent derrière le buste */
-.ia { height: calc(100svh + var(--n) * 46svh); }
+/* Intelligence artificielle : deux grands mots passent derrière le buste */
+.ia { height: 165svh; }
 .ia-mots, .ia .flanc { position: sticky; top: 0; height: 100svh; }
-.ia-mots { --p: 0; z-index: 1; overflow: clip; padding-top: calc(var(--tete) + 1svh); font-size: min(11.2vw, 18.5svh); font-weight: 560; line-height: 0.96; letter-spacing: -0.055em; white-space: nowrap; color: light-dark(#d9e0dd, #242c2a); }
+.ia-mots { --p: 0; z-index: 1; overflow: clip; padding-top: calc(var(--tete) + 1svh); font-size: min(21vw, 38svh); font-weight: 560; line-height: 0.92; letter-spacing: -0.055em; white-space: nowrap; color: light-dark(#c5cfcb, #35423e); }
 .ia-mots p { width: max-content; padding: 0 var(--marge); transform: translate3d(calc(var(--p) * (100vw - 100%)), 0, 0); }
 .ia-mots p:nth-child(2) { transform: translate3d(calc((1 - var(--p)) * (100vw - 100%)), 0, 0); }
-.ia-mots span { display: inline-block; margin-right: 0.18em; transition: color 0.5s; }
-.ia-mots .est-actif { color: var(--texte); }
 .ia .flanc { margin-top: -100svh; }
 .ia h2 { font-size: clamp(1.7rem, 2.6vw, 2.6rem); }
 .ia-phrase { max-width: 25rem; margin-top: 0.9rem; font-size: 1.12rem; line-height: 1.45; }
-.ia-regles { margin-top: 0.8rem; color: var(--doux); line-height: 1.5; }
-.ia-usages { display: grid; width: 23rem; }
-.ia-usages li { grid-area: 1 / 1; align-self: end; opacity: 0; visibility: hidden; transform: translateY(0.8rem); transition: opacity 0.35s, transform 0.6s var(--sortie), visibility 0.35s; }
-.ia-usages .est-actif { opacity: 1; visibility: visible; transform: none; transition-delay: 0.25s; }
-.ia-usages h3 { font-size: 1.5rem; color: var(--accent); }
-.ia-usages p { margin-top: 0.35rem; font-size: 1.12rem; line-height: 1.5; }
 
 /* Expérience et formation : l'année tourne comme un compteur pendant que les étapes passent */
 .parcours-cadre { display: grid; grid-template-columns: max-content minmax(0, 27rem); gap: clamp(1.5rem, 3vw, 3.5rem); width: 47vw; margin-left: auto; align-items: start; }
 .compteur { position: sticky; top: 34svh; display: flex; height: 1em; overflow: clip; font-size: clamp(3.6rem, 6.4vw, 7rem); font-weight: 500; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .compteur span { width: 0.6em; }
 .compteur i { display: block; width: min-content; font-style: normal; transform: translateY(calc(var(--c) * -10%)); transition: transform 1s var(--sortie); }
-.frise { margin-top: 12svh; }
-.etape { padding-bottom: 26svh; }
+.frise { margin-top: 7svh; }
+.etape { padding-bottom: 13svh; }
 .etape:last-child { padding-bottom: 4svh; }
 .etape-dates { color: var(--doux); font-variant-numeric: tabular-nums; }
 .etape h3 { margin-top: 0.25rem; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 500; letter-spacing: -0.028em; }
@@ -289,19 +285,19 @@ html.js:not(.mouvement-reduit) .qualite { position: absolute; inset: 0; }
 /* La place à prendre : un cadre en pointillés, encore vide. */
 .etape-suite h3 { font-size: clamp(2rem, 3.2vw, 3.1rem); color: var(--accent); }
 .etape-suite .bouton { margin-top: 1.1rem; }
-.formation { margin-top: 20svh; }
+.formation { margin-top: 12svh; }
 .formation .frise { margin-top: 5svh; }
-.formation .etape { padding-bottom: 8svh; }
+.formation .etape { padding-bottom: 5svh; }
 
 /* WorldSkills : épinglée un écran, le buste prend la couleur de la médaille */
-.distinction { height: 210svh; }
+.distinction { height: 165svh; }
 .distinction .geant, .distinction .flanc { position: sticky; top: 0; height: 100svh; }
 .distinction .geant { font-size: 5.7vw; color: var(--bronze); }
 .distinction .flanc { margin-top: -100svh; }
 .distinction-epreuve { font-weight: 560; line-height: 1.4; }
 
 /* Projet d'équipe : quatre plaques arrivent une à une, puis se resserrent (src/scroll.js) */
-.equipe { height: 320svh; }
+.equipe { height: 230svh; }
 .equipe-cadre { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; gap: 3vw; height: 100svh; padding: var(--tete) var(--marge) 2svh; }
 .equipe-texte { flex: none; width: min(27vw, 25rem); }
 .projet-etat { margin-bottom: 0.5rem; color: var(--accent); }
@@ -360,7 +356,7 @@ html.js:not(.mouvement-reduit) .qualite { position: absolute; inset: 0; }
 .fil-brin { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
 
 /* Loisirs : aux quatre coins du buste, qui les joue l'un après l'autre */
-.loisirs { height: 240svh; }
+.loisirs { height: 190svh; }
 .loisirs-cadre { position: sticky; z-index: 5; top: 0; height: 100svh; display: flex; flex-direction: column; padding: calc(var(--tete) + 5svh) var(--marge) 7svh; }
 .coins { flex: 1; display: grid; grid-template-columns: var(--flanc) var(--flanc); justify-content: space-between; align-content: space-between; gap: 6svh 0; margin-top: 4svh; }
 .loisirs h2 { font-size: 1.15rem; font-weight: 560; letter-spacing: -0.01em; color: var(--doux); }
@@ -416,7 +412,6 @@ html:not(.js) .competences h2, html:not(.js) .groupe h3, html:not(.js) .groupes 
 html:not(.js) .groupe { margin-top: 2.4rem; }
 html:not(.js) .ia-mots, html:not(.js) .compteur { display: none; }
 html:not(.js) .ia .flanc { position: relative; height: auto; margin: 0; padding-block: 12svh; }
-html:not(.js) .ia-usages li { grid-area: auto; margin-bottom: 1.2rem; opacity: 1; visibility: visible; transform: none; }
 html:not(.js) :is(.carte, .qualite, .equipe, .loisirs), .mouvement-reduit :is(.carte, .qualite, .equipe, .loisirs) { height: auto; }
 html:not(.js) :is(.carte-cadre, .qualite-cadre, .equipe-cadre, .loisirs-cadre), .mouvement-reduit :is(.carte-cadre, .qualite-cadre, .equipe-cadre, .loisirs-cadre) { position: relative; }
 .mouvement-reduit .qualite-cadre { height: 100svh; }
@@ -447,7 +442,6 @@ html:not(.js) .noeud p { color: inherit; }
 .mouvement-reduit .maille { padding-left: 2rem; }
 .mouvement-reduit .chemin .noeud { translate: none !important; padding: 0; }
 .mouvement-reduit .noeud::before { left: -2rem; top: 0.42rem; }
-.mouvement-reduit .ia-usages li { grid-area: auto; margin-bottom: 1.4rem; opacity: 1; visibility: visible; transform: none; }
 
 /* ---------- Sans 3D : image fixe du buste ---------- */
 .sans-3d .buste-secours, html:not(.js) .buste-secours { --haut: 90svh; visibility: visible; width: min(100vw, calc(var(--haut) * 1.5445)); height: var(--haut); object-fit: cover; z-index: 3; top: 10svh; left: 50%; max-width: none; transform: translateX(-50%); pointer-events: none; mask-image: linear-gradient(#000 70%, transparent 98%); }
@@ -480,41 +474,46 @@ html:not(.js) .noeud p { color: inherit; }
 
 /* ---------- Mobile (même condition dans layout.js > MOBILE) ---------- */
 @media (max-width: 767px), (max-width: 1099px) and (orientation: portrait) {
-  .sans-3d .buste-secours, html:not(.js) .buste-secours { --haut: min(58svh, 122vw); top: 23svh; mask-image: linear-gradient(#000 45%, transparent 72%); }
-  :root { --tete: 4rem; --voile: color-mix(in srgb, var(--fond) 92%, transparent); }
+  .sans-3d .buste-secours, html:not(.js) .buste-secours { --haut: min(60svh, 122vw); top: 11svh; mask-image: linear-gradient(#000 50%, transparent 76%); }
+  :root { --tete: 4rem; --voile: color-mix(in srgb, var(--fond) 78%, transparent); }
   body { font-size: 1rem; }
 
   .geant { display: block; padding-top: calc(var(--tete) + 1rem); font-size: min(15.5vw, 12svh); line-height: 0.98; }
-  /* Le nom prend toute la largeur ; le haut de la tête passe devant la seconde ligne. */
-  .accueil .geant { padding: calc(var(--tete) + 0.6rem) var(--marge) 0; font-size: min(25vw, 11.6svh); line-height: 0.9; }
-  .distinction .geant { font-size: min(15.5vw, 12svh); }
+  /* Le nom prend toute la largeur, sur une ligne ; le haut de la tête passe devant. */
+  .accueil .geant { padding: calc(var(--tete) + 0.5rem) var(--marge) 0; font-size: min(13.5vw, 5.2rem); line-height: 1; }
+  .accueil .geant span { display: inline; }
+  .distinction .geant { padding-top: calc(var(--tete) + 0.6rem); font-size: min(11vw, 4rem); }
+  .distinction .geant span { display: inline; }
   .geant .geant-g, .geant .geant-d { justify-self: start; margin: 0; text-align: left; }
 
   /* Les textes montent par-dessus le buste, sur un fond qui les garde lisibles. */
   .flanc { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 0.9rem; padding: 0 var(--marge) 1.5rem; }
-  .flanc::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: min(66%, 31rem); background: linear-gradient(transparent, var(--fond) 36%); }
+  /* Le voile commence juste au-dessus du texte : il ne ternit pas le visage. */
+  .flanc > * { position: relative; }
+  .flanc > :first-child::before { content: ''; position: absolute; z-index: -1; inset: -4rem calc(-1 * var(--marge)) -100svh; background: linear-gradient(transparent, var(--voile) 4rem, var(--fond) 7rem); pointer-events: none; }
+  .flanc > :first-child { z-index: 0; }
+  .flanc > :last-child { z-index: 1; }
+  .accueil, .distinction, .ia { overflow: clip; }
+  .medaille { margin: 0 0 0.5rem; font-size: min(1rem, 3.95vw); letter-spacing: -0.01em; white-space: nowrap; }
   .flanc > * { max-width: none; }
   .accueil .metier, .accueil .flanc-texte { display: none; }
   .offre dl { margin-top: 0.6rem; }
   .offre-titre { font-size: 1.75rem; }
   .boutons { margin-top: 0.3rem; }
 
-  .section { padding: 58svh 0 12svh; }
+  .section { padding: 60svh 0 5svh; }
   /* Chaque texte arrive sur un voile qui le détache du buste. */
   .colonne, .parcours-cadre, .loisir { width: auto; margin: 0; padding: 3.5rem var(--marge) 4rem; background: linear-gradient(transparent, var(--voile) 4rem, var(--voile) calc(100% - 4rem), transparent); }
   h2 { font-size: 2.3rem; }
 
-  .recherche { padding-bottom: 14svh; }
   .recherche h2 { font-size: min(13.2vw, 4rem); }
   .recit { margin-top: 1.4rem; font-size: 1.32rem; }
   .conditions { gap: 1.1rem 1.4rem; margin-top: 2.2rem; }
   .conditions dd { font-size: 1.05rem; }
 
   /* Scènes épinglées : le buste en haut, la scène en dessous. */
-  .carte { height: 260svh; }
-  .carte-cadre { z-index: 5; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 1rem; padding: var(--tete) var(--marge) max(1.2rem, 2.5svh); }
-  /* Le voile finit en fondu : quand la scène s'en va, son bord ne coupe pas le visage. */
-  .carte-cadre::before { content: ''; position: absolute; z-index: -1; inset: 28svh 0 -24svh; background: linear-gradient(transparent, var(--voile) 14svh, var(--fond) 32svh, var(--fond) calc(100% - 24svh), transparent); }
+  .carte { height: 185svh; }
+  .carte-cadre { z-index: 5; flex-direction: column; justify-content: center; align-items: stretch; gap: 1rem; padding: var(--tete) var(--marge) max(1.2rem, 2.5svh); }
   .carte svg { order: 1; width: min(100%, 50svh); margin: 0 auto; }
   .ville-nom { font-size: 40px; }
   .ville circle { r: 8px; }
@@ -526,18 +525,21 @@ html:not(.js) .noeud p { color: inherit; }
   .carte-texte p { margin-top: 0.3rem; font-size: 1.05rem; }
   .carte .trajet { display: none; }
 
-  .apropos { padding-top: 74svh; }
+  .apropos { padding-top: 60svh; }
   .apropos > .geant { font-size: min(17.5vw, 12svh); }
-  html.js:not(.mouvement-reduit) .qualites { height: calc(100svh + var(--n) * 78svh); }
+  html.js:not(.mouvement-reduit) .qualites { height: calc(100svh + var(--n) * 56svh); }
   html.js:not(.mouvement-reduit) .qualites-scene { z-index: 5; }
-  .qualites-scene::before { content: ''; position: absolute; inset: 40svh 0 0; background: linear-gradient(transparent, var(--voile) 12svh, var(--fond) 24svh); }
-  .qualite-cadre, .qualite[data-cote='d'] .qualite-cadre { align-content: end; width: auto; margin: 0; padding: 0 var(--marge) max(2rem, 7svh); }
+  .qualites-scene::before { content: ''; position: absolute; inset: auto 0 0; height: calc(3svh + 12rem + 22vw); background: linear-gradient(transparent, var(--voile) 4rem, var(--fond) 6.5rem); }
+  .qualite-cadre, .qualite[data-cote='d'] .qualite-cadre { align-content: end; width: auto; margin: 0; padding: 0 var(--marge) max(1.1rem, 4svh); }
   .qualite h3 { font-size: min(calc((100vw - 2 * var(--marge)) / (var(--l) * 0.54)), 22vw, 15svh); }
   .mouvement-reduit .ia .flanc { padding-top: 44svh; background: linear-gradient(transparent 26svh, var(--voile) 36svh, var(--fond) 48svh); }
-  .mouvement-reduit .qualite[data-cote='d'] .qualite-cadre { padding: 0 var(--marge) max(2rem, 7svh); }
+  /* Sans mouvement, les qualités défilent normalement : chacune apporte son voile et passe devant le buste. */
+  .mouvement-reduit .qualites-scene { position: relative; z-index: 5; }
+  .mouvement-reduit .qualites-scene::before { display: none; }
+  .mouvement-reduit .qualite-cadre, .mouvement-reduit .qualite[data-cote='d'] .qualite-cadre { padding: 0 var(--marge) max(1.1rem, 4svh); background: linear-gradient(transparent calc(100% - 15rem - 22vw), var(--voile) calc(100% - 11rem - 22vw), var(--fond) calc(100% - 9rem - 22vw), var(--fond) calc(100% - 3rem), transparent); }
   .qualite p { margin-top: 1rem; font-size: 1.12rem; min-height: 8.6rem; }
 
-  .competences { height: calc(100svh + var(--n) * 50svh); }
+  .competences { height: calc(100svh + var(--n) * 36svh); }
   .competences h2 { top: calc(var(--tete) + 1rem); }
   .groupes { position: absolute; inset: auto 0 0; display: grid; align-items: end; padding: 5rem var(--marge) max(1.4rem, 3svh); background: linear-gradient(transparent, var(--fond) 5rem); }
   .groupe { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
@@ -552,24 +554,19 @@ html:not(.js) .noeud p { color: inherit; }
   .pratique { margin-top: 0.7rem; }
   .pratique li { padding: 0.42rem 0; font-size: 0.96rem; }
   .outils { margin-top: 0.6rem; font-size: 0.96rem; }
-  @media (max-height: 700px) { .groupe-corps > p { display: none; } }
+  @media (max-height: 780px) { .groupe-corps > p { display: none; } }
 
-  .ia-mots { padding-top: calc(var(--tete) + 1rem); font-size: min(21vw, 13svh); }
-  .ia-usages { width: auto; order: -1; min-height: 9.5rem; }
-  .ia-usages li { align-self: start; }
-  .ia .flanc::before { height: min(72%, 32rem); }
+  .ia-mots { padding-top: calc(var(--tete) + 1rem); font-size: min(30vw, 19svh); }
   .ia h2 { font-size: 1.7rem; }
-  .ia-regles { margin-top: 0.4rem; font-size: 0.96rem; }
 
   .parcours-cadre { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .compteur { top: calc(var(--tete) + 0.6rem); z-index: 1; font-size: 3.1rem; justify-self: end; margin-bottom: -3.1rem; padding-left: 1rem; background: linear-gradient(to left, var(--fond) calc(100% - 1rem), transparent); }
+  .compteur { display: none; } /* les dates sont déjà au-dessus de chaque étape */
   .frise { margin-top: 1.8rem; }
-  .etape, .formation .etape { padding-bottom: 2.6rem; }
+  .etape, .formation .etape { padding-bottom: 2.4rem; }
   .formation { margin-top: 2.6rem; }
 
-  .equipe { height: 290svh; }
-  .equipe-cadre { overflow-x: clip; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3svh; padding: var(--tete) var(--marge) max(1.2rem, 2.5svh); }
-  .equipe-cadre::before { content: ''; position: absolute; z-index: -1; inset: 13svh 0 -24svh; background: linear-gradient(transparent, var(--voile) 11svh, var(--fond) 34svh, var(--fond) calc(100% - 24svh), transparent); }
+  .equipe { height: 200svh; }
+  .equipe-cadre { overflow-x: clip; flex-direction: column; justify-content: center; align-items: stretch; gap: 3svh; padding: var(--tete) var(--marge) max(1.2rem, 2.5svh); }
   .equipe-texte { width: auto; order: 2; }
   .equipe h2 { font-size: 1.9rem; }
   .projet-etat { margin: 0 0 0.2rem; }
@@ -581,10 +578,10 @@ html:not(.js) .noeud p { color: inherit; }
   .couche-nom p { font-size: 0.92rem; }
 
   /* Le fil descend le long de la page. */
-  .cours { padding: 34svh 0 6svh; }
-  .cours-cadre { z-index: 5; gap: 1.6rem; padding: 5rem 0 4rem; background: linear-gradient(transparent, var(--voile) 5rem, var(--fond) 14rem, var(--fond) calc(100% - 6rem), transparent); }
+  .cours { padding: 6svh 0 4svh; }
+  .cours-cadre { z-index: 5; gap: 1.6rem; padding: 5rem 0 4rem; }
   .fil-piste { width: auto; }
-  .fil { flex-direction: column; gap: 4.5rem; padding: 0 var(--marge); }
+  .fil { flex-direction: column; gap: 3.6rem; padding: 0 var(--marge); }
   .maille { width: auto; padding-left: 2rem; }
   .maille h3 { font-size: 2.1rem; white-space: normal; }
   .notions { margin-top: 0.9rem; gap: 0.35rem; }
@@ -595,17 +592,18 @@ html:not(.js) .noeud p { color: inherit; }
   .noeud:nth-child(even)::before { left: -1.55rem; }
   .noeud p { max-width: none; }
 
-  .loisirs { height: auto; padding: 56svh 0 8svh; }
+  .loisirs { height: auto; padding: 58svh 0 4svh; }
   .loisirs-cadre { position: relative; display: block; height: auto; padding: 0; }
   .loisirs h2 { padding: 4rem var(--marge) 0; background: linear-gradient(transparent, var(--voile) 4rem); }
   .coins { display: block; margin: 0; }
   .js .coins:has(.est-joue) .loisir:not(.est-joue) { opacity: 1; }
-  .loisir, .loisir:nth-child(3) { max-width: none; padding: 2.6rem var(--marge) 3rem; }
-  .loisir:first-child { padding-top: 0.7rem; background: linear-gradient(var(--voile) calc(100% - 3rem), transparent); }
+  .loisir, .loisir:nth-child(3) { max-width: none; padding: 1.4rem var(--marge) 1.6rem; background: var(--voile); }
+  .loisir:first-child { padding-top: 0.7rem; }
+  .loisir:last-child { background: linear-gradient(var(--voile), transparent); }
   .loisir h3 { font-size: 2.3rem; }
   .ballon { position: fixed; z-index: 4; }
 
-  .contact { justify-content: flex-end; padding: 60svh 0 0; }
+  .contact { justify-content: flex-end; padding: 43svh 0 0; }
   .contact h2 { max-width: none; padding: 4rem var(--marge) 0; font-size: 2.9rem; background: linear-gradient(transparent, var(--voile)); }
   .contact-bas { flex-direction: column; align-items: stretch; padding: 0.8rem var(--marge) 2.5rem; background: linear-gradient(var(--voile), var(--fond)); }
   .contact-bas > * { max-width: none; }

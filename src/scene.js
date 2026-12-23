@@ -9,6 +9,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createMaterials, busteMeshes } from './buste.js';
 import { chargerFils, createFils } from './fils.js';
+import { createFlux } from './flux.js';
 import { createSprites, createPoussieres } from './sprites.js';
 import { FLUIDITE } from './layout.js';
 
@@ -122,11 +123,15 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
       const [x0, x1, y0, y1] = rep.plan;
       u.uPlan.value.set((x0 - center.x) * s, (y0 - center.y) * s, (x1 - x0) * s, (y1 - y0) * s);
     }
-    if (rep) u.uMire.value = (rep.ouverture[2] - rep.yeux[0][1]) / rep.yeux[0][3] + 0.03;
+    if (rep) u.uMire.value = (rep.ouverture[2] - rep.yeux[0][1]) / rep.yeux[0][3] - 0.035 - 0.8 * Math.tan(rad(REPOS));
     for (const [g, nom] of parts) {
       g.translate(-center.x, -center.y, -center.z);
       g.scale(s, s, s);
       spinner.add(...busteMeshes(g, mats, nom));
+    }
+    if (rep?.plan) {
+      u.uVerre.value = 1;
+      spinner.add(...createFlux(u, parts.find(([, nom]) => nom === 'peau')[0], leger ? lines.visage.mobile : lines.visage.ordinateur));
     }
     if (fils) {
       const versBuste = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-center.x, -center.y, -center.z)).multiply(wrap.matrixWorld);
@@ -202,7 +207,7 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
     vh = h;
     finesse = f;
     // Écran standard : on dessine plus fin que l'écran puis on réduit, pour des contours et des fils nets.
-    const dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.75 : 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.5 : 2);
     const plafond = Math.sqrt(FLUIDITE.pixels / (vw * vh));
     renderer.setPixelRatio(Math.max(0.75, Math.min(Math.max(dpr, 1.35), plafond) * finesse));
     renderer.setSize(vw, vh, false);
@@ -242,6 +247,7 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
     u.uReveal.value = -0.62 + pose.trace * 1.37;
     u.uTime.value = clock * lines.vitesse;
     u.uDefile.value = defile;
+    u.uPetit.value = 1 - THREE.MathUtils.smoothstep(pose.s, 420, 760);
     u.uFlash.value = pose.flash || 0;
     // La peau garde sa couleur neutre : le bronze la gagne de bas en haut, dans le shader.
     u.uTeinte.value = pose.teinte || 0;

@@ -89,6 +89,8 @@ export function createIcons(content, { back, front }) {
     const time = motion ? clock : 0;
     const peints = toile && sprites?.pret ? sprites : null;
     const hovered = surPage || (viseur && items.find(vise)?.nom) || '';
+    // Écran étroit : l'orbite se resserre pour que les icônes restent entières.
+    const orbite = small && mode === 'vedettes' ? Math.min(pose.icones, (vw / 2 - 30) / pose.s / 1.12) : pose.icones;
     peints?.debut();
     empreinte = 0;
     for (const it of items) {
@@ -102,16 +104,16 @@ export function createIcons(content, { back, front }) {
         const row = Math.floor(it.i / perRow);
         const inRow = row < rows - 1 ? perRow : it.n - row * perRow;
         const u = inRow > 1 ? ((it.i % perRow) / (inRow - 1)) * 2 - 1 : 0;
-        const spread = small ? Math.min(0.27, 0.13 * inRow) : Math.min(0.42, 0.11 * inRow);
+        const spread = small ? Math.min(0.29, 0.14 * inRow) : Math.min(0.42, 0.11 * inRow);
         x = u * spread;
-        y = (small ? 0.17 : 0.24) + (1 - u * u) * 0.055 + row * 0.19 + Math.sin(time * 0.9 + it.i * 1.7) * 0.008;
+        y = (small ? (inRow > 1 ? 0.1 : 0.14) : 0.24) + (1 - u * u) * 0.055 + row * 0.19 + Math.sin(time * 0.9 + it.i * 1.7) * 0.008;
         k = small ? 1.12 : 1.28;
         a = 1;
         z = 1;
       } else {
         const place = mode === 'vedettes' && it.star ? it.star : it;
         const th = (place.theta ?? 0) + time * ICONES.vitesse + spin;
-        const r = pose.icones * (it.far ?? 1);
+        const r = orbite * (it.far ?? 1);
         z = Math.cos(th);
         x = Math.sin(th) * r;
         y = (place.level ?? 0) + z * (place === it.star ? 0.02 : 0.05) + Math.sin(time * 0.6 + (it.theta ?? 0) * 3) * 0.014;

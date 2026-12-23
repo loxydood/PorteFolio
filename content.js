@@ -6,6 +6,8 @@
  *
  *  Ce qui manque s'écrit « [À COMPLÉTER : …] ». Le site affiche alors
  *  l'indication, encadrée en pointillés : tu repères tout d'un coup d'œil.
+ *  Dans une liste (détails de l'offre, conditions, points d'une expérience),
+ *  la ligne reste masquée, sur le site et dans le PDF, tant qu'elle n'est pas remplie.
  *
  *  Pour ajouter une compétence, une expérience, un projet… :
  *  copie un bloc { … }, colle-le à la suite et modifie-le.
@@ -27,7 +29,7 @@ export default {
     // Elle sert à Google : adresse officielle, plan du site, aperçu de partage. '' = pas encore connue.
     adresse: 'https://mathias-fourrer.fr',
     // Titre et description affichés dans Google et dans les aperçus de lien.
-    titreOnglet: 'Mathias Fourrer cherche une Licence en apprentissage : systèmes, réseaux et cybersécurité',
+    titreOnglet: 'Mathias FOURRER - CV',
     description:
       'Mathias Fourrer, apprenti à la DGFiP, cherche une entreprise pour sa Licence en apprentissage dès août 2027. Mobilité nationale. BTS SIO SISR, 3e aux WorldSkills Normandie.',
     langue: 'fr',
@@ -61,8 +63,11 @@ export default {
         { nom: 'Début', texte: 'Août 2027' },
         { nom: 'Durée', texte: 'Un an, trois possibles' },
         { nom: 'Mobilité', texte: 'Nationale' },
+        { nom: 'Rythme', texte: '[À COMPLÉTER : rythme de l’alternance, par exemple « Trois semaines sur quatre en entreprise »]' },
       ],
     },
+    // Affichée sur la première page, en couleur bronze ; un clic mène à la section WorldSkills. '' = masquée.
+    medaille: 'Médaille de bronze, WorldSkills Normandie',
     phrase: 'Aujourd’hui apprenti à la DGFiP, en BTS SIO. Demain, de nouveaux horizons.',
     bouton: 'Me contacter',
   },
@@ -79,12 +84,13 @@ export default {
       { nom: 'Domaine', texte: 'Systèmes, réseaux et cybersécurité' },
       { nom: 'Durée', texte: 'Un an, trois ans possibles' },
       { nom: 'Conditions', texte: 'Ouvertes, à négocier avec vous' },
+      { nom: 'École', texte: '[À COMPLÉTER : nom de la Licence et de l’école visées]' },
     ],
     bouton: 'Me proposer un contrat',
     // La carte se dessine pendant le défilement. Villes : [nom, longitude, latitude, côté du nom (g ou d)].
     carte: {
       titre: 'Mobilité nationale',
-      texte: 'Je vis en Normandie et je peux m’installer dans toute la France, selon le poste proposé.',
+      texte: 'Je vis en Normandie, j’ai le permis B et je peux déménager partout en France, selon le poste proposé.',
       depart: ['Caen', -0.37, 49.18, 'g'],
       villes: [
         ['Paris', 2.35, 48.86, 'd'],
@@ -132,7 +138,7 @@ export default {
       {
         nom: 'Curieux',
         geste: 'curieux',
-        texte: 'Toujours à la recherche d’une compétence ou d’une information de plus. Ce que je ne sais pas aujourd’hui, je l’ai compris demain.',
+        texte: 'Toujours à la recherche d’une compétence ou d’une information de plus. Quand je ne sais pas, je cherche, j’essaie, et je retiens.',
         icones: [
           { nom: 'Veille', icone: 'radar' },
           { nom: 'Lecture', icone: 'book-open' },
@@ -261,13 +267,8 @@ export default {
       },
       {
         nom: 'Intelligence artificielle',
-        exemple: 'Mon outil de tous les jours. Elle propose vite, je vérifie tout, et je sais expliquer chaque ligne.',
-        pratique: [
-          'Mener un projet entier avec un assistant de code',
-          'Relire une configuration ou un journal anonymisé',
-          'Écrire un script, puis le tester en labo',
-          'Vérifier chaque réponse avant de m’en servir',
-        ],
+        exemple: 'Une grande maîtrise, des modèles de langage aux assistants de code. Je vérifie tout, et je sais expliquer chaque ligne.',
+        pratique: ['Des données toujours anonymisées', 'Rien en production sans test'],
         liste: [
           { nom: 'Claude Code', icone: 'bot', vedette: true },
           { nom: 'IA générative', icone: 'sparkles' },
@@ -312,21 +313,13 @@ export default {
     ],
   },
 
-  /* ---------- Intelligence artificielle : six chantiers concrets ---------- */
+  /* ---------- Intelligence artificielle : une affirmation, sans catalogue ---------- */
   ia: {
     nav: 'IA',
-    titre: 'L’IA, mise au travail',
-    phrase: 'Six chantiers que je peux ouvrir chez vous. Ce site a été construit avec elle.',
-    regles: ['Aucune donnée sensible.', 'Rien en production sans test.'],
-    // Six verbes : ils traversent l'écran derrière le buste, deux par ligne.
-    usages: [
-      { nom: 'Auditer', texte: 'Les configurations de vos switchs et routeurs, anonymisées, comparées à une liste de règles : SSH v2 seul, ports libres fermés, ACL cohérentes. Je vérifie chaque écart, puis je corrige.' },
-      { nom: 'Surveiller', texte: 'Un script Python rassemble les journaux, un modèle hébergé sur place regroupe les anomalies. Le matin, dix lignes à lire au lieu de dix mille.' },
-      { nom: 'Automatiser', texte: 'L’arrivée d’un salarié en une commande PowerShell : compte Active Directory, groupes, dossiers, fiche dans GLPI. Écrite avec elle, testée en labo.' },
-      { nom: 'Documenter', texte: 'Un historique de commandes devient une procédure au format du service, retour arrière compris. Je relis, je complète, je publie.' },
-      { nom: 'Dépanner', texte: 'Un assistant interne, nourri de vos procédures et de vos anciens tickets. Le support trouve la bonne fiche pendant l’appel, et rien ne sort de chez vous.' },
-      { nom: 'Sensibiliser', texte: 'Une campagne de faux courriels piégés, décidée avec la direction. Puis cinq minutes pour expliquer, sans montrer personne du doigt.' },
-    ],
+    // Deux lignes de grands mots : elles glissent en sens contraire derrière le buste.
+    mots: ['Intelligence', 'artificielle'],
+    titre: 'Une grande maîtrise de l’IA',
+    texte: 'Je sais quand elle fait gagner du temps, comment vérifier ce qu’elle répond, et quand m’en passer.',
     icones: [
       { nom: 'Claude Code', icone: 'bot' },
       { nom: 'IA générative', icone: 'sparkles' },
@@ -357,6 +350,7 @@ export default {
           'Support utilisateur de niveau 2',
           'Gestion du parc informatique',
           'Maintenance des infrastructures d’un site de plusieurs centaines d’agents',
+          '[À COMPLÉTER : en chiffres, nombre de postes gérés et de tickets traités par semaine]',
         ],
         icones: [
           { nom: 'Support N2', icone: 'headset' },
@@ -529,7 +523,7 @@ export default {
           { nom: 'IMG Models', icone: 'camera' },
           { nom: 'Présence', icone: 'eye' },
         ],
-        // Page à part, à remplir plus tard (voir « mannequinat » plus bas).
+        // Page à part (voir « mannequinat » plus bas). Le lien s'affiche dès qu'elle contient des photos.
         lien: 'mannequinat.html',
         lienTexte: 'Voir la page',
       },
@@ -595,7 +589,7 @@ export default {
       },
     ],
     realisations: [
-      { nom: 'Infrastructure d’entreprise, à dix', texte: 'serveur intranet et base de données (Debian, Apache, PHP, MariaDB), un serveur Proxmox administré à deux' },
+      { nom: 'Infrastructure d’entreprise, à dix', texte: 'intranet et base de données (Debian, Apache, PHP, MariaDB), Proxmox administré à deux' },
       { nom: 'Réseau cloisonné', texte: 'VLAN, routage inter-VLAN, DHCP, ACL étendues, SSH v2 réservé à l’administration' },
       { nom: 'Interconnexion de deux sites', texte: 'VPN IPsec, chiffrement vérifié avec Wireshark' },
       { nom: 'Service web redondant', texte: 'trois serveurs Apache derrière HAProxy, en TLS 1.2 et 1.3' },
@@ -612,8 +606,14 @@ export default {
       { dates: '2025 – 2027', lieu: 'BTS SIO, option SISR (en cours)', texte: 'CaenSup Sainte-Ursule, Caen' },
       { dates: '2022 – 2025', lieu: 'Bac professionnel RISC, avec mention', texte: 'Lycée Charles Tellier' },
     ],
-    distinction: { dates: 'Novembre 2026', lieu: 'Médaille de bronze, WorldSkills Normandie', texte: 'systèmes et réseaux' },
+    concours: {
+      dates: 'Novembre 2026',
+      lieu: 'Médaille de bronze, WorldSkills Normandie',
+      role: 'Épreuve régionale d’administration des systèmes et des réseaux informatiques, 49e édition',
+      points: ['Systèmes : Active Directory, RAID, IIS, Apache, WireGuard, Docker', 'Réseaux : agrégats, Spanning Tree, HSRP, OSPF, NAT, VPN'],
+    },
     plus: [
+      { nom: 'Mobilité', texte: 'permis B, déménagement possible partout en France selon l’offre' },
       { nom: 'Langue', texte: 'anglais, niveau B1' },
       { nom: 'Qualités', texte: 'patient, calme, curieux, rigoureux' },
       { nom: 'Centres d’intérêt', texte: 'psychologie et comportement humain, lecture, volley en club, mannequinat' },
