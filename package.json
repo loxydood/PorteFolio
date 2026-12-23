@@ -1,0 +1,25 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/optimize-model.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/optimize-model.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "compress": "node scripts/optimize-model.mjs --force",
+    "pdf": "node scripts/cv-pdf.mjs",
+    "prepublier": "npm run build",
+    "publier": "node scripts/publier.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^8.4.5"
+  }
+}

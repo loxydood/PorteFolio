@@ -1,0 +1,51 @@
+# Chaque envoi sur la branche main construit le site et le met en ligne chez OVHcloud.
+# Secrets à remplir une fois : Settings > Secrets and variables > Actions > FTP_LOGIN et FTP_PASSWORD.
+name: Mise en ligne
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', '.gitignore', '.claude/**']
+  workflow_dispatch:
+
+# Une seule mise en ligne à la fois, jamais interrompue en plein envoi.
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Secrets remplis ?
+        id: secrets
+        env:
+          FTP_LOGIN: ${{ secrets.FTP_LOGIN }}
+          SSHPASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_LOGIN" ] && [ -n "$SSHPASS" ]; then echo "ok=oui" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Site construit, mais pas envoyé : ajoute les secrets FTP_LOGIN et FTP_PASSWORD."; fi
+      - name: Envoyer chez OVHcloud
+        if: steps.secrets.outputs.ok == 'oui'
+        env:
+          FTP_LOGIN: ${{ secrets.FTP_LOGIN }}
+          SSHPASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          command -v sshpass > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq sshpass; }
+          node scripts/publier.mjs
+      - name: Vérifier le site en ligne
+        if: steps.secrets.outputs.ok == 'oui'
+        run: node scripts/verifier.mjs

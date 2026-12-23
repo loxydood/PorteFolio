@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Originaux du buste, photos et anciennes versions : jamais publiés.
+models-source/
+sauvegarde/
+# Notes personnelles, identifiants, secrets.
+notes/
+*.local
+.env*
+.DS_Store
