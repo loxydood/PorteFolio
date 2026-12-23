@@ -85,6 +85,7 @@ La couleur des sommets porte la lumière reçue et les zones utiles (lèvres, so
 Un autre modèle fonctionne aussi : il est rendu en entier avec la matière de la peau.
 
 `public/models/fils.bin` contient les trajets des mèches et des lignes volantes, calculés pour ce modèle précis (format décrit dans `src/fils.js`).
+`public/models/visage.webp` donne les tons gris du visage (sourcils, paupières, lèvres), posés de face sur la peau. Avec un autre modèle, elle est ignorée.
 **Avec un autre modèle, supprimer ce fichier** : le buste s'affiche alors sans fils, au lieu de les montrer à côté de la tête.
 
 Les images `public/images/buste.webp` et `buste-clair.webp` (une par mode) remplacent le buste sur les appareils

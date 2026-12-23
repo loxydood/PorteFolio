@@ -23,6 +23,12 @@ export function hasWebGL() {
 
 const rad = THREE.MathUtils.degToRad;
 
+// L'appareil est placé comme pour les photos : même recul (en hauteurs de buste), tête au repos à la même inclinaison.
+// De plus loin ou de plus bas, le visage s'élargit et ne ressemble plus.
+const RECUL = 2.36;
+const REPOS = 4.6;
+const DEMI = 1.587; // demi-hauteur de la scène, en unités 3D
+
 const toFloat = (attr) => {
   const out = new Float32Array(attr.count * attr.itemSize);
   for (let i = 0; i < attr.count; i++) for (let c = 0; c < attr.itemSize; c++) out[i * attr.itemSize + c] = attr.getComponent(i, c);
@@ -34,8 +40,7 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(20, 1, 5, 14); // plans serrés : profondeur précise, sans scintillement
-  camera.position.set(0, 0, 9);
+  const camera = new THREE.PerspectiveCamera(20, 1, 5, 14);
 
   const mats = createMaterials();
   const u = mats.uniforms;
@@ -112,6 +117,11 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
     ratio = size.x * s;
     if (rep) rep.yeux.forEach(([x, y, z, r], i) => u.uOeil.value[i].set((x - center.x) * s, (y - center.y) * s, (z - center.z) * s, r * s));
 
+    if (rep?.plan && tonsVisage) {
+      u.uTons.value = tonsVisage;
+      const [x0, x1, y0, y1] = rep.plan;
+      u.uPlan.value.set((x0 - center.x) * s, (y0 - center.y) * s, (x1 - x0) * s, (y1 - y0) * s);
+    }
     if (rep) u.uMire.value = (rep.ouverture[2] - rep.yeux[0][1]) / rep.yeux[0][3] + 0.03;
     for (const [g, nom] of parts) {
       g.translate(-center.x, -center.y, -center.z);
@@ -132,7 +142,27 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
     return g;
   }
 
+  // Tons du visage : une image en gris, posée de face sur la peau. Elle ne vaut que pour le modèle qui en donne la place (plan).
+  let tonsVisage = null;
+  function chargerTons(url) {
+    return new Promise((fin) =>
+      new THREE.TextureLoader().load(
+        url,
+        (t) => {
+          t.anisotropy = leger ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+          renderer.initTexture(t);
+          fin(t);
+        },
+        undefined,
+        () => fin(null) // sans elle, la peau reste unie
+      )
+    );
+  }
+
   function loadModel(url, onProgress) {
+    const tons = chargerTons(url.replace(/[^/]+$/, 'visage.webp'));
     const fils = chargerFils(url.replace(/[^/]+$/, 'fils.bin'));
     const loader = new GLTFLoader();
     const draco = new DRACOLoader();
@@ -143,6 +173,7 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
       loader.load(
         url,
         async (gltf) => {
+          tonsVisage = await tons;
           mount(gltf.scene, await fils);
           warmUp();
           resolve({ ok: true });
@@ -188,21 +219,26 @@ export function createScene(canvas, { lines, metal, metalClair, accent, accentCl
    * clair 0..1 (mode sombre : lumière ; mode clair : encre).
    */
   function render(pose, clock, mouse, motion, defile = 0) {
-    const halfH = Math.tan(rad(camera.fov / 2)) * camera.position.z;
-    const px = (2 * halfH) / vh; // unités 3D par pixel
-    holder.position.set((pose.cx - vw / 2) * px, (vh / 2 - pose.cy) * px, 0);
-    holder.scale.setScalar(pose.s * px);
-    // La perspective fait paraître tourné un buste décalé du centre : on compense.
-    const yawFix = Math.atan2(holder.position.x, camera.position.z);
-    spinner.rotation.y = rad(pose.corps) + yawFix;
+    const px = (2 * DEMI) / vh; // unités 3D par pixel
+    const taille = pose.s * px;
+    holder.scale.setScalar(taille);
+    camera.position.z = RECUL * taille;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(DEMI / camera.position.z));
+    camera.near = camera.position.z - taille * 0.75; // plans serrés : profondeur précise, sans scintillement
+    camera.far = camera.position.z + taille * 0.75;
+    camera.updateProjectionMatrix();
+    // Le buste reste face à l'appareil : c'est l'image qu'on décale, il ne se déforme donc pas au bord de l'écran.
+    camera.projectionMatrix.elements[8] = 1 - (2 * pose.cx) / vw;
+    camera.projectionMatrix.elements[9] = (2 * pose.cy) / vh - 1;
+    spinner.rotation.y = rad(pose.corps);
     holder.rotation.z = rad(pose.roulis || 0);
 
     const breath = motion ? Math.sin(clock * 1.1) * 0.35 : 0;
-    u.uHead.value.set(rad(pose.tete), rad(pose.tangage + breath));
+    u.uHead.value.set(rad(pose.tete), rad(pose.tangage + REPOS + breath));
     // Regard fixe : quand le visage tourne, les yeux restent sur le visiteur, tant que l'œil le permet.
     const tour = THREE.MathUtils.euclideanModulo(pose.corps + pose.tete + 180, 360) - 180;
     const borne = Math.abs(tour) > 90 ? 0 : Math.max(-24, Math.min(24, tour));
-    u.uRegard.value.set(-Math.tan(rad(borne)) * 0.8, Math.tan(rad(pose.tangage + breath)) * 0.8);
+    u.uRegard.value.set(-Math.tan(rad(borne)) * 0.8, Math.tan(rad(pose.tangage + REPOS + breath)) * 0.8);
     u.uReveal.value = -0.62 + pose.trace * 1.37;
     u.uTime.value = clock * lines.vitesse;
     u.uDefile.value = defile;

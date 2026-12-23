@@ -1,14 +1,16 @@
 /*
- * Le buste : quatre matières translucides en tons de gris, éclairées comme en studio. Aucune texture.
+ * Le buste : quatre matières translucides en tons de gris, éclairées comme en studio.
  *
- *  - la peau : lumière douce de portrait, reflets, lèvres un peu plus sombres ;
+ *  - la peau : lumière douce de portrait. Sourcils, paupières, narines et lèvres viennent d'une image en gris
+ *    relevée de face (public/models/visage.webp), sans grain ni couleur ;
  *  - les yeux : de vraies sphères. Iris, pupille et reflet sont calculés ici ; le regard reste fixé
  *    sur le visiteur (uRegard) ;
  *  - le t-shirt : un tissu mat, drapé d'avance, et son col côtelé ;
  *  - les cheveux, cils et sourcils : des mèches en volume, striées de fibres, avec le reflet en bande
  *    propre aux cheveux.
  *
- * Le modèle range dans COLOR_0 ce que chaque point reçoit de lumière (rouge) et deux valeurs propres à sa matière.
+ * Le modèle range dans COLOR_0 ce que chaque point reçoit de lumière (rouge) et trois valeurs propres à sa matière
+ * (pour les cheveux : la mèche, le genre de poil et la clarté relevée sur les photos).
  * Le fond, le nom et les fils se devinent à travers : le verre est plus dense là où il fuit le regard.
  * Mode clair (uClair) : la même matière à l'encre, la lumière devient le papier.
  * La tête peut tourner sans les épaules (HEAD_GLSL). Deux passes : profondeur seule, puis surface.
@@ -88,6 +90,8 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
   uniform vec2 uRegard;
   uniform float uMire; // hauteur de l'iris au repos : le milieu des paupières
   uniform vec4 uOeil[2]; // centre et rayon de chaque œil
+  uniform sampler2D uTons; // tons gris du visage : 1 = la peau, moins = sourcils, paupières, lèvres
+  uniform vec4 uPlan; // coin et taille du visage dans cette image
   uniform float uTeinte;
   uniform float uFlash;
   uniform vec3 uNeutre;
@@ -119,21 +123,21 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
     float tone, dense, plein;
 
     #ifdef PEAU
+      // Les traits viennent des tons relevés de face ; la lumière reste douce, pour ne pas les durcir.
+      vec2 plan = (vP.xy - uPlan.xy) / uPlan.zw;
+      float releve = texture2D(uTons, vec2(plan.x, plan.y)).r;
+      float traits = mix(1.0, releve * releve * 1.6, smoothstep(0.03, 0.09, vP.z));
       float l = dot(n, CLE);
       // La lumière pénètre un peu la peau : l'ombre commence plus loin, sans bord dur.
-      float d = clamp((l + 0.24) / 1.24, 0.0, 1.0);
-      d = mix(d, d * d * (3.0 - 2.0 * d), 0.55);
+      float d = clamp((l + 0.75) / 1.75, 0.0, 1.0);
+      d = mix(d, d * d * (3.0 - 2.0 * d), 0.6);
       float a = clamp((dot(n, APPOINT) + 0.4) / 1.4, 0.0, 1.0);
-      float ombre = smoothstep(0.02, 0.92, jour);
-      tone = 0.02 + (0.63 * d + 0.1 * a) * (0.24 + 0.76 * ombre) + 0.06 * jour;
-      tone += 0.12 * contre * jour;
+      float ombre = smoothstep(0.0, 0.7, jour);
+      tone = (0.1 + 0.46 * d + 0.13 * a) * (0.58 + 0.42 * ombre) * traits;
+      tone += 0.1 * contre * jour;
       float levre = smoothstep(0.3, 0.7, vTon.g);
-      tone *= 1.0 - 0.22 * levre;
-      tone *= mix(1.0, smoothstep(0.03, 0.3, jour), levre); // la jointure des lèvres reste sombre
-      float net = mix(18.0, 34.0, levre);
-      tone += (0.13 + 0.1 * levre) * reflet(n, CLE, v, net) * ombre + 0.05 * reflet(n, APPOINT, v, 12.0) * ombre;
-      // Un voile doux sous les sourcils : les poils se posent dessus.
-      tone *= 1.0 - 0.6 * vTon.a;
+      tone *= mix(1.0, smoothstep(0.02, 0.2, jour), levre); // la jointure des lèvres reste sombre
+      tone += (0.05 + 0.05 * levre) * reflet(n, CLE, v, mix(16.0, 30.0, levre)) * ombre * smoothstep(0.35, 0.9, traits);
       // Sous les cheveux, le cuir chevelu disparaît dans l'ombre.
       float racine = smoothstep(0.15, 0.75, vTon.b);
       tone = mix(tone, 0.05 + 0.05 * d, racine);
@@ -152,10 +156,10 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
       float px = fwidth(r) * 0.9 + 0.01;
       float an = atan(q.y, q.x);
       float voile = 0.3 + 0.7 * smoothstep(0.05, 0.62, jour); // ombre de la paupière
-      float blanc = 0.66 * (0.72 + 0.28 * smoothstep(1.9, 0.9, r));
+      float blanc = 0.55 * (0.7 + 0.3 * smoothstep(1.9, 0.9, r));
       float raies = 0.5 + 0.5 * sin(an * 31.0 + 2.2 * sin(an * 9.0) + 1.3 * sin(an * 17.0));
-      float iris = mix(0.3, 0.46, smoothstep(0.95, 0.45, r)) + 0.1 * (raies - 0.5) * smoothstep(0.38, 0.6, r);
-      iris += 0.16 * smoothstep(0.35, -0.75, q.y) * smoothstep(0.35, 0.75, r); // la lumière traverse et ressort en bas
+      float iris = mix(0.15, 0.25, smoothstep(0.95, 0.45, r)) + 0.07 * (raies - 0.5) * smoothstep(0.38, 0.6, r);
+      iris += 0.08 * smoothstep(0.35, -0.75, q.y) * smoothstep(0.35, 0.75, r); // la lumière traverse et ressort en bas
       iris *= 1.0 - 0.75 * smoothstep(0.76, 0.98, r); // cerne
       iris = mix(0.012, iris, smoothstep(0.37 - px, 0.4 + px, r)); // pupille
       tone = mix(iris, blanc, smoothstep(0.97 - px, 1.03 + px, r)) * voile;
@@ -195,9 +199,10 @@ const fragmentShader = FIBRES_GLSL + /* glsl */ `
       float bande = pow(sqrt(max(0.0, 1.0 - th * th)), 110.0);
       float bande2 = pow(sqrt(max(0.0, 1.0 - th2 * th2)), 28.0);
       float ombre = smoothstep(0.04, 0.8, jour);
-      tone = 0.015 + (0.055 + 0.17 * f + 0.07 * f2) * diffus * face * (0.22 + 0.78 * ombre) * (0.75 + 0.5 * vTon.g);
-      tone += (0.2 * bande * (0.4 + f2) + 0.13 * bande2 * f) * ombre * face * smoothstep(0.02, 0.3, vUv.y);
-      tone += 0.05 * contre * jour;
+      // La clarté de chaque mèche est celle de la photo : masse sombre, quelques crêtes éclairées.
+      tone = 0.014 + (0.05 + 0.42 * vTon.a * vTon.a) * (0.45 + 0.75 * f + 0.3 * f2) * (0.55 + 0.45 * diffus) * (0.45 + 0.55 * face) * (0.25 + 0.75 * ombre) * (0.75 + 0.5 * vTon.g);
+      tone += (0.09 * bande * (0.4 + f2) + 0.06 * bande2 * f) * ombre * face * smoothstep(0.02, 0.3, vUv.y);
+      tone += 0.1 * contre * jour * (0.5 + f);
       tone = mix(tone, 0.1 + 0.12 * f * face, poil);
       rim *= 0.35;
       dense = 1.3;
@@ -247,6 +252,13 @@ export const fusion = {
 
 const MATIERES = { peau: 'PEAU', oeil: 'OEIL', tissu: 'TISSU', cheveux: 'CHEVEUX' };
 
+// Sans l'image des tons, la peau reste unie : une image d'un seul point, au ton neutre.
+function neutre() {
+  const t = new THREE.DataTexture(new Uint8Array([202, 202, 202, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+}
+
 export function createMaterials() {
   const uniforms = {
     uColor: { value: new THREE.Color(1, 1, 1) },
@@ -262,6 +274,8 @@ export function createMaterials() {
     uOeil: { value: [new THREE.Vector4(9, 9, 9, 1), new THREE.Vector4(9, 9, 9, 1)] },
     uRegard: { value: new THREE.Vector2() },
     uMire: { value: 0 },
+    uTons: { value: neutre() },
+    uPlan: { value: new THREE.Vector4(0, 0, 1, 1) },
     uTeinte: { value: 0 },
     uFlash: { value: 0 },
     uNeutre: { value: new THREE.Color(1, 1, 1) },
