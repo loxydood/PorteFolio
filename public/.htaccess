@@ -42,7 +42,7 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   # Les autres gardent leur nom : le navigateur les garde, mais vérifie à chaque visite s'ils ont changé.
-  <FilesMatch "\.(html|xml|txt|pdf|glb|bin|webp|jpg|png|svg)$">
+  <FilesMatch "\.(html|xml|txt|pdf|glb|bin|webp|jpg|png|svg|ico)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

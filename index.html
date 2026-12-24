@@ -7,7 +7,9 @@
     <meta name="color-scheme" content="light dark" />
     <!-- Titre, description, aperçus de lien et données pour Google : remplis depuis content.js (vite.config.js). -->
     <!--SEO-->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
     <script src="/debut.js" data-chargement></script>
@@ -21,8 +23,8 @@
 
     <!-- Calques, du fond vers l'avant : lumière et poussières, grands mots, icônes, buste, icônes, textes. -->
     <div id="fond" aria-hidden="true"><div class="halo"></div><canvas class="toile"></canvas></div>
-    <img class="buste-secours pour-sombre" src="/images/buste.webp" alt="" loading="lazy" />
-    <img class="buste-secours pour-clair" src="/images/buste-clair.webp" alt="" loading="lazy" />
+    <img class="buste-secours pour-sombre" src="/images/buste.webp" alt="Buste 3D de %NOM%" loading="lazy" />
+    <img class="buste-secours pour-clair" src="/images/buste-clair.webp" alt="Buste 3D de %NOM%" loading="lazy" />
     <div id="jetons-derriere" class="jetons" aria-hidden="true"></div>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div id="jetons-devant" class="jetons" aria-hidden="true"></div>

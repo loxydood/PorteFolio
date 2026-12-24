@@ -49,3 +49,8 @@ jobs:
       - name: Vérifier le site en ligne
         if: steps.secrets.outputs.ok == 'oui'
         run: node scripts/verifier.mjs
+      # Bing, DuckDuckGo, Yahoo, Ecosia : un échec ici n'empêche pas la mise en ligne.
+      - name: Prévenir les moteurs de recherche
+        if: steps.secrets.outputs.ok == 'oui'
+        continue-on-error: true
+        run: node scripts/annoncer.mjs

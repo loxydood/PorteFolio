@@ -468,24 +468,34 @@ export function modelPage(c) {
     ${footer(c, '<a href="./">Retour au CV</a>')}`;
 }
 
-/* ---------- Données structurées pour Google (schema.org) ---------- */
-export function structuredData(c) {
+/* ---------- Données structurées pour les moteurs de recherche (schema.org) ----------
+ * Trois blocs reliés : le site, la page de profil, la personne. Le nom du site affiché par Google vient du premier. */
+export function structuredData(c, jour) {
   const id = c.identite;
-  const url = c.reglages.adresse;
+  const nom = `${id.prenom} ${id.nom}`;
+  const url = c.reglages.adresse ? `${c.reglages.adresse}/` : '';
+  const langue = c.reglages.langue || 'fr';
+  const etudes = (c.parcours.formation?.liste || []).map((x) => ({ encours: /en cours/i.test(x.role), ecole: { '@type': 'EducationalOrganization', name: x.role.split(',')[0].trim() } }));
   const person = {
     '@type': 'Person',
-    name: `${id.prenom} ${id.nom}`,
+    '@id': `${url}#personne`,
+    name: nom,
+    alternateName: `${id.nom} ${id.prenom}`,
     givenName: id.prenom,
     familyName: id.nom,
     jobTitle: id.poste || id.metier,
     description: c.reglages.description,
-    ...(url && { url: `${url}/`, image: `${url}/images/partage.jpg` }),
+    ...(url && { url, image: { '@type': 'ImageObject', '@id': `${url}#image`, url: `${url}images/partage.jpg`, width: 1200, height: 630, caption: `${nom}, CV en ligne` } }),
     ...(isEmail(c.contact.email) && { email: `mailto:${c.contact.email.trim()}` }),
+    ...(c.reglages.region && { homeLocation: { '@type': 'Place', name: `${c.reglages.region}, France` } }),
     sameAs: c.contact.liens.filter((x) => /linkedin|github/i.test(x.url) && isUrl(x.url)).map((x) => x.url.trim()),
     knowsAbout: c.competences.groupes.flatMap((g) => g.liste.map((x) => x.nom)).filter((x) => !/anglais|support/i.test(x)),
     worksFor: c.parcours.liste.filter((x) => /^depuis/i.test(x.dates)).map((x) => ({ '@type': 'Organization', name: x.lieu })),
-    alumniOf: (c.parcours.formation?.liste || []).map((x) => ({ '@type': 'EducationalOrganization', name: x.lieu })),
+    affiliation: etudes.filter((x) => x.encours).map((x) => x.ecole),
+    alumniOf: etudes.filter((x) => !x.encours).map((x) => x.ecole),
     ...(c.distinction && { award: `${c.distinction.gauche} ${c.distinction.droite}, ${c.distinction.evenement}` }),
   };
-  return { '@context': 'https://schema.org', '@type': 'ProfilePage', inLanguage: c.reglages.langue || 'fr', mainEntity: person };
+  const profil = { '@type': 'ProfilePage', '@id': `${url}#page`, ...(url && { url }), name: c.reglages.titreOnglet, inLanguage: langue, ...(jour && { dateModified: jour }), mainEntity: { '@id': person['@id'] } };
+  const site = { '@type': 'WebSite', '@id': `${url}#site`, url, name: nom, alternateName: [c.reglages.titreOnglet, url.replace(/^https:\/\/|\/$/g, '')], inLanguage: langue, publisher: { '@id': person['@id'] } };
+  return { '@context': 'https://schema.org', '@graph': [...(url ? [{ ...profil, isPartOf: { '@id': site['@id'] } }, site] : [profil]), person] };
 }

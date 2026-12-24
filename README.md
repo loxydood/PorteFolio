@@ -118,6 +118,10 @@ git push
 À régler une seule fois, sur GitHub : *Settings > Secrets and variables > Actions*, deux secrets, `FTP_LOGIN` et `FTP_PASSWORD`.
 Sans eux, GitHub construit le site mais n'envoie rien. La clé du serveur est vérifiée à chaque envoi (`scripts/serveur-ovh.cle`).
 
+Référencement : titre, description, données de la personne et plan du site sont écrits à la construction (`vite.config.js`, `src/page.js` > `structuredData`),
+à partir de `content.js`. Après chaque envoi, `scripts/annoncer.mjs` prévient Bing et les moteurs qui s'en servent (IndexNow) ; le fichier
+`public/<32 caractères>.txt` est la clé de cette annonce, publique par principe : ne pas le supprimer. Google suit le plan du site déclaré dans la Search Console.
+
 Sans passer par GitHub, depuis l'ordinateur (le mot de passe est demandé, l'identifiant est lu dans `scripts/identifiant.local`) :
 
 ```powershell

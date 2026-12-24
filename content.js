@@ -33,6 +33,8 @@ export default {
     description:
       'Mathias Fourrer, apprenti à la DGFiP, cherche une entreprise pour sa Licence en apprentissage dès août 2027. Mobilité nationale. BTS SIO SISR, 3e aux WorldSkills Normandie.',
     langue: 'fr',
+    // Région donnée aux moteurs de recherche (non affichée). '' = rien.
+    region: 'Normandie',
     // Couleur d'accent (format #RRGGBB) : celle de tes yeux. La seconde, plus foncée, sert au mode clair.
     accent: '#A9CFC4',
     accentClair: '#2B6B5C',
