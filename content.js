@@ -589,7 +589,7 @@ export default {
       },
     ],
     realisations: [
-      { nom: 'Infrastructure d’entreprise, à dix', texte: 'intranet et base de données (Debian, Apache, PHP, MariaDB), Proxmox administré à deux' },
+      { nom: 'Infrastructure d’entreprise', texte: 'savoir l’imaginer, la comprendre et la mettre en place' },
       { nom: 'Réseau cloisonné', texte: 'VLAN, routage inter-VLAN, DHCP, ACL étendues, SSH v2 réservé à l’administration' },
       { nom: 'Interconnexion de deux sites', texte: 'VPN IPsec, chiffrement vérifié avec Wireshark' },
       { nom: 'Service web redondant', texte: 'trois serveurs Apache derrière HAProxy, en TLS 1.2 et 1.3' },
